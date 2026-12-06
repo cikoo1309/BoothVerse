@@ -37,8 +37,16 @@ class RegisteredUserController extends Controller
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
+        $base = \Illuminate\Support\Str::slug($request->name) ?: explode('@', $request->email)[0];
+        $username = $base ?: 'user';
+        $i = 1;
+        while (User::where('username', $username)->exists()) {
+            $username = $base.'-'.$i++;
+        }
+
         $user = User::create([
             'name' => $request->name,
+            'username' => $username,
             'email' => $request->email,
             'password' => Hash::make($request->password),
         ]);

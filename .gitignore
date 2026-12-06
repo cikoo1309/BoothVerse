@@ -46,3 +46,5 @@ Thumbs.db
 
 # Testing
 .phpunit.result.cache
+
+openbooth.md

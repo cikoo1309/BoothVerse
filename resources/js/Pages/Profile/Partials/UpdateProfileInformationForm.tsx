@@ -20,6 +20,8 @@ export default function UpdateProfileInformation({
     const { data, setData, patch, errors, processing, recentlySuccessful } =
         useForm({
             name: user.name,
+            username: (user as any).username || '',
+            bio: (user as any).bio || '',
             email: user.email,
         });
 
@@ -56,6 +58,32 @@ export default function UpdateProfileInformation({
                     />
 
                     <InputError className="mt-2" message={errors.name} />
+                </div>
+
+                <div>
+                    <InputLabel htmlFor="username" value="Username" />
+                    <TextInput
+                        id="username"
+                        className="mt-1 block w-full"
+                        value={data.username}
+                        onChange={(e) => setData('username', e.target.value)}
+                        required
+                        autoComplete="username"
+                    />
+                    <InputError className="mt-2" message={(errors as any).username} />
+                </div>
+
+                <div>
+                    <InputLabel htmlFor="bio" value="Bio" />
+                    <textarea
+                        id="bio"
+                        className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                        value={data.bio}
+                        onChange={(e) => setData('bio', e.target.value)}
+                        rows={3}
+                        maxLength={1000}
+                    />
+                    <InputError className="mt-2" message={(errors as any).bio} />
                 </div>
 
                 <div>

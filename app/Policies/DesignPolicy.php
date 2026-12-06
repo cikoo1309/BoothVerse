@@ -64,12 +64,16 @@ class DesignPolicy
      */
     public function fork(User $user, Design $design): bool
     {
-        if (!$user) {
+        if ($design->visibility !== 'published') {
             return false;
         }
 
         $license = $design->license;
         if (!$license) {
+            return false;
+        }
+
+        if (!$design->latest_published_version_id) {
             return false;
         }
 
