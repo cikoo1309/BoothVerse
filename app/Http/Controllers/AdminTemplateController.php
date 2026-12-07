@@ -32,6 +32,10 @@ class AdminTemplateController extends Controller
             return back()->withErrors(['config' => 'Invalid design configuration.']);
         }
 
+        if ($this->containsImageAssets($config)) {
+            return back()->withErrors(['config' => 'Templates cannot reference image assets yet.']);
+        }
+
         DesignTemplate::create([
             'name' => $validated['name'],
             'slug' => $this->uniqueSlug($validated['slug'] ?? $validated['name']),
@@ -54,6 +58,10 @@ class AdminTemplateController extends Controller
 
         if ($config === null) {
             return back()->withErrors(['config' => 'Invalid design configuration.']);
+        }
+
+        if ($this->containsImageAssets($config)) {
+            return back()->withErrors(['config' => 'Templates cannot reference image assets yet.']);
         }
 
         $template->update([
@@ -111,8 +119,18 @@ class AdminTemplateController extends Controller
         return $config;
     }
 
-    private function uniqueSlug(string $source, ?int $ignoreId = null): string
+    private function containsImageAssets(array $config): bool
     {
+        foreach (($config['design']['elements'] ?? []) as $element) {
+            if (is_array($element) && ($element['type'] ?? null) === 'image') {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function uniqueSlug(string $source, ?int $ignoreId = null): string    {
         $base = Str::slug($source) ?: 'template';
         $slug = $base;
         $suffix = 2;

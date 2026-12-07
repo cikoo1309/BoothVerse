@@ -46,6 +46,8 @@ export default function Edit({ design, licenses, tags }: Props) {
     const [showPublish, setShowPublish] = useState(false);
     const [publishLicense, setPublishLicense] = useState<string>(String(design.license_id || licenses[0]?.id || ''));
     const [publishNotes, setPublishNotes] = useState('');
+    const [uploading, setUploading] = useState(false);
+    const [uploadError, setUploadError] = useState<string | null>(null);
 
     const configRef = useRef<any>(initialConfig);
     const nameRef = useRef(name);
@@ -58,6 +60,7 @@ export default function Edit({ design, licenses, tags }: Props) {
     const savingRef = useRef(false);
     const pendingRef = useRef(false);
     const stageRef = useRef<HTMLDivElement | null>(null);
+    const fileInputRef = useRef<HTMLInputElement | null>(null);
     const panStartRef = useRef<{ clientX: number; clientY: number; scrollLeft: number; scrollTop: number } | null>(null);
     const mountedRef = useRef(true);
 
@@ -253,6 +256,64 @@ export default function Edit({ design, licenses, tags }: Props) {
         next.design.elements = [...(next.design.elements || []), el];
         apply(next);
         setSelectedId(el.id);
+    };
+
+    const uploadImage = async (file: File) => {
+        setUploading(true);
+        setUploadError(null);
+
+        try {
+            const body = new FormData();
+            body.append('file', file);
+
+            const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
+            const token = match ? decodeURIComponent(match[1]) : '';
+
+            const response = await fetch(route('designs.assets.store', design.slug), {
+                method: 'POST',
+                body,
+                credentials: 'same-origin',
+                headers: {
+                    Accept: 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-XSRF-TOKEN': token,
+                },
+            });
+
+            if (!response.ok) {
+                const data = await response.json().catch(() => null);
+                throw new Error(data?.errors?.file?.[0] || data?.message || 'Upload failed.');
+            }
+
+            const { asset } = await response.json();
+            const ratio = asset.width && asset.height ? asset.width / asset.height : 1;
+            let width = Math.min(canvasDims.width * 0.5, 360);
+            let height = width / ratio;
+            if (height > canvasDims.height * 0.5) {
+                height = canvasDims.height * 0.5;
+                width = height * ratio;
+            }
+
+            const element = {
+                ...makeElement('image', configRef.current),
+                assetId: asset.id,
+                src: asset.url,
+                width: Math.round(width),
+                height: Math.round(height),
+                x: Math.round((canvasDims.width - width) / 2),
+                y: Math.round((canvasDims.height - height) / 2),
+            };
+
+            const next = clone(configRef.current);
+            next.design.elements = [...(next.design.elements || []), element];
+            apply(next);
+            setSelectedId(element.id);
+        } catch (error: any) {
+            setUploadError(error?.message || 'Upload failed.');
+        } finally {
+            setUploading(false);
+            if (fileInputRef.current) fileInputRef.current.value = '';
+        }
     };
 
     const changeElement = (patch: Record<string, any>) => {
@@ -460,7 +521,27 @@ export default function Edit({ design, licenses, tags }: Props) {
                                 <button type="button" onClick={() => addElement('text')} className="rounded border px-1 py-2 text-[11px] hover:bg-gray-50">Text</button>
                                 <button type="button" onClick={() => addElement('shape')} className="rounded border px-1 py-2 text-[11px] hover:bg-gray-50">Shape</button>
                                 <button type="button" onClick={() => addElement('decoration')} className="rounded border px-1 py-2 text-[11px] hover:bg-gray-50">Deco</button>
+                                <button
+                                    type="button"
+                                    onClick={() => fileInputRef.current?.click()}
+                                    disabled={uploading}
+                                    className="rounded border px-1 py-2 text-[11px] hover:bg-gray-50 disabled:opacity-50"
+                                >
+                                    {uploading ? 'Uploading…' : 'Image'}
+                                </button>
+                                <input
+                                    ref={fileInputRef}
+                                    type="file"
+                                    accept="image/png,image/jpeg,image/webp"
+                                    className="hidden"
+                                    onChange={(event) => {
+                                        const file = event.target.files?.[0];
+                                        if (file) void uploadImage(file);
+                                    }}
+                                />
                             </div>
+                            {uploadError && <p className="text-xs text-red-600">{uploadError}</p>}
+                            <p className="text-[10px] text-gray-500">PNG, JPEG, or WebP up to 5 MB. Only upload images you have the rights to use.</p>
                         </section>
 
                         <section className="space-y-1.5">

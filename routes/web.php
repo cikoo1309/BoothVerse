@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminTagController;
 use App\Http\Controllers\AdminTemplateController;
 use App\Http\Controllers\AdminUserController;
+use App\Http\Controllers\DesignAssetController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\CreatorController;
 use App\Http\Controllers\DesignController;
@@ -39,6 +40,7 @@ Route::get('/dashboard', function () {
 Route::get('/designs', [DesignController::class, 'index'])->name('designs.index');
 Route::get('/designs/{design:slug}', [DesignController::class, 'show'])->name('designs.show');
 Route::get('/designs/{design:slug}/use', [DesignController::class, 'use'])->name('capture.show');
+Route::get('/assets/{asset}', [DesignAssetController::class, 'show'])->name('assets.show');
 Route::post('/designs/{design:slug}/usage', [DesignController::class, 'trackUsage'])->middleware('throttle:60,1')->name('designs.usage');
 Route::get('/creators/{user:username}', [CreatorController::class, 'show'])->name('creators.show');
 
@@ -51,6 +53,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/designs/{design:slug}/fork', [DesignController::class, 'fork'])->name('designs.fork');
     Route::post('/designs/{design:slug}/favorite', [DesignController::class, 'favorite'])->name('designs.favorite');
     Route::post('/designs/{design:slug}/report', [DesignReportController::class, 'store'])->middleware('throttle:10,1')->name('designs.report');
+    Route::post('/designs/{design:slug}/assets', [DesignAssetController::class, 'store'])->name('designs.assets.store');
+    Route::delete('/designs/{design:slug}/assets/{asset}', [DesignAssetController::class, 'destroy'])->name('designs.assets.destroy');
     Route::delete('/designs/{design:slug}', [DesignController::class, 'destroy'])->name('designs.destroy');
 
     Route::get('/admin/reports', [DesignReportController::class, 'index'])->name('admin.reports.index');

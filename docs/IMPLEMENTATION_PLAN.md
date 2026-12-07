@@ -146,7 +146,7 @@ Gate 8: Role dan policy diuji untuk memastikan pengguna tidak dapat mengakses ti
 | F9-3 | Responsive review | Completed (initial; catalog, capture, studio, admin tables, detail header) |
 | F9-4 | Accessibility review | Completed (initial; labels, roles, live regions, pagination nav, icons aria-hidden) |
 | F9-5 | Performance review | Completed (initial; composite indexes incl. created/updated, Inertia filter navigation, bounded dashboard) |
-| F9-6 | Full test suite | Completed (56 tests / 233 assertions) |
+| F9-6 | Full test suite | Completed (65 tests / 274 assertions) |
 | F9-7 | Error/empty/loading states | Completed (Inertia progress, empty states, error page) |
 | F9-8 | Documentation | Completed (README + docs updated) |
 | F9-9 | Environment configuration and deployment instructions | Completed (README setup + deploy notes) |
@@ -170,6 +170,7 @@ Gate 9: Jangan menyatakan MVP selesai jika acceptance criteria belum terpenuhi a
 | Camera device picker | Completed | Enumerate after permission, switch via `deviceId` |
 | Privacy pass | Completed | Photos stay local; usage ignores payload extras; email + working_config hidden publicly |
 | Decoration element rendering | Completed | Confetti/dots/stars/hearts/stripes/frame in renderer + studio controls |
+| Image asset system | Completed | Upload PNG/JPEG/WebP (5 MB), access-gated `/assets/{id}`, renderer draw, Studio upload + properties, fork copies + remaps assets |
 | Mobile interaction baseline | Completed | Design/Edit panel toggles replace sidebars under `lg` |
 | Error/loading states | Completed | Inertia progress bar, empty states, production `Error` page |
 | Accessibility pass | Completed (initial) | Live regions for save/countdown, aria labels, dialog semantics, icon aria-hidden |
@@ -177,11 +178,11 @@ Gate 9: Jangan menyatakan MVP selesai jika acceptance criteria belum terpenuhi a
 | Pagination & table overflow | Completed | Shared `Pagination` component on catalog/creator/admin; admin tables scroll horizontally |
 | Setup/deploy docs | Completed | `README.md` covers setup, commands, privacy, deployment |
 | Security pass | Completed (initial) | Gate audit; `SecurityHeaders` middleware; existing usage/report throttles |
-| Build & test gate | Completed | `npm run build`, `php artisan test` => 56 passed |
+| Build & test gate | Completed | `npm run build`, `php artisan test` => 65 passed |
 
 Known follow-ups:
 - Full browser E2E run remains (no automated browser harness yet).
-- Remote image/`image` element rendering is intentionally not implemented (CORS/export safety).
+- Only managed uploaded assets are supported; remote image URLs are intentionally rejected (CORS/export safety).
 
 ## Definition of Done — MVP
 

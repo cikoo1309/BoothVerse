@@ -146,7 +146,7 @@ class DesignSchemaValidator
                 );
             }
 
-            if ($type === 'text') {
+            if (in_array($type, ['text', 'date_label'], true)) {
                 $text = $element['text'] ?? '';
                 $this->failIf(!is_string($text), "{$path}.text", 'Text must be a string.');
                 $this->failIf(mb_strlen($text) > self::MAX_TEXT_LENGTH, "{$path}.text", 'Text is too long.');
@@ -159,6 +159,29 @@ class DesignSchemaValidator
                 if ($fontSize !== null) {
                     $this->failIf(!$this->isFiniteNumber($fontSize), "{$path}.fontSize", 'Font size must be a number.');
                     $this->failIf((float) $fontSize < 1 || (float) $fontSize > 400, "{$path}.fontSize", 'Font size is out of range.');
+                }
+            }
+
+            if ($type === 'image') {
+                $assetId = $element['assetId'] ?? $element['asset_id'] ?? null;
+                $this->failIf(
+                    !$this->isFiniteNumber($assetId) || (int) $assetId < 1,
+                    "{$path}.assetId",
+                    'Image elements require a valid asset id.'
+                );
+
+                $src = $element['src'] ?? null;
+                if ($src !== null) {
+                    $this->failIf(
+                        !is_string($src) || preg_match('#^/assets/\d+$#', $src) !== 1,
+                        "{$path}.src",
+                        'Image source must reference a managed asset.'
+                    );
+                    $this->failIf(
+                        (int) substr($src, strlen('/assets/')) !== (int) $assetId,
+                        "{$path}.src",
+                        'Image source does not match its asset id.'
+                    );
                 }
             }
         }

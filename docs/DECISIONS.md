@@ -65,3 +65,11 @@ Keputusan: PHPUnit untuk backend, React Testing Library atau setara untuk fronte
 Alasan: Laravel built-in support PHPUnit. Kompatibel dengan Inertia + React.
 
 Trade-off: E2E testing memerlukan browser (Playwright/Cypress) yang belum ditentukan. Untuk MVP, manual browser test untuk capture flow.
+
+## ADR-009: Image Assets — Private Storage + Access-Gated Route
+
+Keputusan: Asset gambar disimpan di disk `local` (private) dan disajikan melalui route `/assets/{id}` yang memeriksa visibilitas desain (publik jika published, selain itu owner/moderator). Format yang diterima hanya PNG/JPEG/WebP (maks 5 MB, dimensi maks 8000 px). Fork menyalin file dan me-remap `assetId`/`src` agar independen.
+
+Alasan: Menghindari upload SVG/HTML/executable, mencegah akses ke asset draft, dan menjaga canvas tetap same-origin sehingga export tidak tainted. Referensi asset divalidasi terhadap kepemilikan desain di backend.
+
+Trade-off: Belum ada CDN/optimisasi gambar dan belum ada UI manajemen asset terpisah; URL remote sengaja ditolak. Menghapus asset yang masih direferensikan (termasuk versi published) diblokir sampai referensinya dihapus.

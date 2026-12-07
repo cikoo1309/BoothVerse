@@ -48,6 +48,7 @@ php artisan migrate:fresh --seed
 - `/designs` — public catalog (search, filter, sort)
 - `/designs/{slug}` — design detail
 - `/designs/{slug}/use` — capture experience
+- `/assets/{asset}` — access-gated design asset (image)
 - `/studio/new` — create a design from a template
 - `/studio/{slug}/edit` — visual design studio
 - `/dashboard` — owner dashboard (designs, favorites)
@@ -58,12 +59,15 @@ php artisan migrate:fresh --seed
 
 The studio is a three-panel editor with drag/resize, layer ordering, undo/redo, autosave, and publishing. Press and hold `Space` (or toggle **Pan**) to scroll the canvas when zoomed in. On small screens, use the **Design** and **Edit** buttons to switch panels.
 
+Uploaded images (PNG, JPEG, or WebP, up to 5 MB) are stored privately and served through `/assets/{id}`. Access is limited to the owner for drafts and opened up when the design is published. Forking a published design copies its assets so the fork can be edited independently. Only upload images you have the rights to use; remote image URLs are not accepted.
+
 ## Privacy and Photos
 
 - Camera access starts only after an explicit **Start camera** action.
 - Captured photos are kept in memory in the browser tab and are never uploaded by default.
 - Export renders locally via the shared canvas renderer and downloads a PNG/JPEG.
 - Usage tracking sends only a design version id, a random session id, and a completion flag — never image data.
+- Uploaded decorative assets are stored privately and access-gated; camera-captured photos are still never uploaded.
 - Closing the tab discards captured photos.
 
 ## Deployment Notes

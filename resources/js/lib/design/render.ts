@@ -206,6 +206,31 @@ function drawPhotoSlot(ctx: CanvasRenderingContext2D, el: DesignElement, images:
     }
 }
 
+function drawImageElement(ctx: CanvasRenderingContext2D, el: DesignElement, img?: HTMLImageElement) {
+    const x = num(el.x);
+    const y = num(el.y);
+    const w = num(el.width);
+    const h = num(el.height);
+    if (w <= 0 || h <= 0) return;
+
+    const radius = num(pick(el, ['borderRadius', 'border_radius'], 0));
+    const opacity = Math.max(0, Math.min(1, num(pick(el, ['opacity'], 1))));
+
+    ctx.save();
+    ctx.globalAlpha = opacity;
+    roundedRectPath(ctx, x, y, w, h, radius);
+    ctx.clip();
+
+    if (img) {
+        drawImageFit(ctx, img, x, y, w, h, String(pick(el, ['fit'], 'cover')));
+    } else {
+        ctx.fillStyle = color(el, ['background'], '#EEEEEE');
+        ctx.fillRect(x, y, w, h);
+    }
+
+    ctx.restore();
+}
+
 function drawText(ctx: CanvasRenderingContext2D, el: DesignElement) {
     const text = String(pick(el, ['text', 'content'], ''));
     if (text === '') return;
@@ -449,6 +474,9 @@ function drawElement(ctx: CanvasRenderingContext2D, el: DesignElement, images: R
         case 'decoration':
             drawDecoration(ctx, el);
             break;
+        case 'image':
+            drawImageElement(ctx, el, images[el.id]);
+            break;
         default:
             break;
     }
@@ -488,6 +516,15 @@ export async function renderDesign(
             loaded[el.id] = await loadImage(src);
         } catch {
             // Leave slot empty; preview and export both skip the missing image.
+        }
+    }
+
+    for (const el of getElements(config)) {
+        if (el.type !== 'image' || typeof el.src !== 'string' || el.src === '') continue;
+        try {
+            loaded[el.id] = await loadImage(el.src);
+        } catch {
+            // Missing asset: draw the placeholder instead of failing the export.
         }
     }
 

@@ -39,4 +39,9 @@ class DesignAsset extends Model
     {
         return $this->belongsTo(User::class, 'uploaded_by');
     }
+
+    public function getUrlAttribute(): string
+    {
+        return "/assets/{$this->id}";
+    }
 }

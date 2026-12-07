@@ -254,7 +254,39 @@ export default function ElementProperties({ element, canvas, onChange }: Props) 
                 </div>
             )}
 
-            {!['photo_slot', 'text', 'shape', 'decoration'].includes(element.type) && (
+            {element.type === 'image' && (
+                <div className="space-y-3">
+                    {element.src && (
+                        <img src={element.src} alt="Selected asset" className="max-h-28 w-full rounded border bg-gray-50 object-contain" />
+                    )}
+                    <Row label="Image fit">
+                        <select
+                            className="w-full rounded border px-2 py-1.5 text-sm"
+                            value={element.fit || 'contain'}
+                            onChange={(e) => update({ fit: e.target.value })}
+                        >
+                            <option value="cover">Cover</option>
+                            <option value="contain">Contain</option>
+                            <option value="fill">Fill</option>
+                        </select>
+                    </Row>
+                    <NumberField label="Corner radius" value={num(element.borderRadius ?? element.border_radius)} min={0} max={400} onChange={(v) => update({ borderRadius: v })} />
+                    <Row label={`Opacity — ${Math.round(num(element.opacity, 1) * 100)}%`}>
+                        <input
+                            type="range"
+                            min={0}
+                            max={1}
+                            step={0.05}
+                            value={num(element.opacity, 1)}
+                            onChange={(e) => update({ opacity: Number(e.target.value) })}
+                            className="w-full"
+                        />
+                    </Row>
+                    <p className="text-xs text-gray-500">Asset #{element.assetId ?? element.asset_id}</p>
+                </div>
+            )}
+
+            {!['photo_slot', 'text', 'shape', 'decoration', 'image'].includes(element.type) && (
                 <p className="text-xs text-gray-500">
                     This element type is preserved but has limited editing controls in the studio.
                 </p>

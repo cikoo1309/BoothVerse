@@ -145,6 +145,21 @@ export function makeElement(type: string, config: DesignConfig): DesignElement {
         };
     }
 
+    if (type === 'image') {
+        return {
+            ...base,
+            name: 'Image',
+            x: Math.max(40, centerX - 150),
+            y: Math.max(40, centerY - 100),
+            width: 300,
+            height: 200,
+            fit: 'contain',
+            opacity: 1,
+            borderRadius: 0,
+            background: '#EEEEEE',
+        };
+    }
+
     if (type === 'decoration') {
         return {
             ...base,

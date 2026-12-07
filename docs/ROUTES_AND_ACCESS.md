@@ -11,9 +11,8 @@ Routing mengikuti konvensi Laravel + Inertia.js. Semua route yang mengubah data 
 | /designs?search=... | GET | Public | None |
 | /designs/{slug} | GET | Public (published only) | None |
 | /creators/{username} | GET | Public | None |
-| /capture/{design} | GET | Public (usable design) | None |
-| /capture/{design}/session | GET | Public/session-based | None |
-| /capture/result | GET | Session-based | None |
+| /designs/{slug}/use | GET | Public (published only) | None |
+| /assets/{asset} | GET | Published design, or owner/moderator | None |
 | /login | GET | Guest/auth redirect | Guest |
 | /register | GET | Guest/auth redirect | Guest |
 | /forgot-password | GET | Guest | Guest |
@@ -30,8 +29,11 @@ Routing mengikuti konvensi Laravel + Inertia.js. Semua route yang mengubah data 
 |-------|--------|--------|------------|
 | /dashboard | GET | Auth | auth |
 | /dashboard/designs | GET | Auth | auth |
-| /studio/new | GET/POST | Auth | auth |
-| /studio/{design}/edit | GET/PUT | Owner/policy | auth, can:edit,design |
+| /studio/new | GET | Auth | auth |
+| /studio/{design}/edit | GET | Owner/policy | auth, can:update,design |
+| /designs/{design} | PUT | Owner/policy | auth, can:update,design |
+| /designs/{design}/assets | POST | Owner/policy | auth, can:update,design |
+| /designs/{design}/assets/{asset} | DELETE | Owner/policy | auth, can:update,design |
 | /dashboard/forks | GET | Auth | auth |
 | /dashboard/favorites | GET | Auth | auth |
 | /dashboard/designs/{design}/versions | GET | Owner/policy | auth, can:view,design |

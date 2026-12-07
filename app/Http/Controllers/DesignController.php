@@ -4,12 +4,16 @@ namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
 use App\Models\Design;
+use App\Models\DesignAsset;
 use App\Models\DesignVersion;
 use App\Models\License;
 use App\Models\Tag;
 use App\Services\DesignSchemaValidator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class DesignController extends Controller
 {
@@ -190,6 +194,10 @@ class DesignController extends Controller
             return back()->withErrors(['config' => 'Invalid design configuration.']);
         }
 
+        if ($this->configAssetIds($config) !== []) {
+            return back()->withErrors(['config' => 'New designs cannot reference existing image assets.']);
+        }
+
         $slug = Design::generateSlug($validated['name']);
 
         $design = Design::create([
@@ -228,6 +236,8 @@ class DesignController extends Controller
         // including draft autosaves from the Studio.
         $slug = $design->slug;
 
+        $this->assertReferencedAssetsOwned($design, $config);
+
         $design->update([
             'name' => $validated['name'],
             'slug' => $slug,
@@ -257,6 +267,8 @@ class DesignController extends Controller
         if (!$this->validateDesignConfig($design->working_config)) {
             return back()->withErrors(['config' => 'Invalid design configuration.']);
         }
+
+        $this->assertReferencedAssetsOwned($design, $design->working_config);
 
         $versionNumber = DesignVersion::nextVersionNumber($design->id);
 
@@ -358,6 +370,10 @@ class DesignController extends Controller
             'created_by' => auth()->id(),
         ]);
 
+        $fork->update([
+            'working_config' => $this->copyAssetsToFork($design, $fork, $sourceVersion->design_config),
+        ]);
+
         $design->increment('fork_count');
 
         return redirect()->route('studio.edit', $fork)
@@ -384,6 +400,10 @@ class DesignController extends Controller
     {
         Gate::authorize('delete', $design);
 
+        foreach ($design->assets as $asset) {
+            Storage::disk($asset->storage_disk)->delete($asset->file_path);
+        }
+
         $design->delete();
 
         return redirect()->route('dashboard')
@@ -393,5 +413,103 @@ class DesignController extends Controller
     private function validateDesignConfig(array $config): bool
     {
         return app(DesignSchemaValidator::class)->passes($config);
+    }
+
+    /**
+     * @return int[]
+     */
+    private function configAssetIds(array $config): array
+    {
+        $ids = [];
+
+        foreach (($config['design']['elements'] ?? []) as $element) {
+            if (!is_array($element) || ($element['type'] ?? null) !== 'image') {
+                continue;
+            }
+
+            $assetId = $element['assetId'] ?? $element['asset_id'] ?? null;
+            if ($assetId !== null && (int) $assetId > 0) {
+                $ids[] = (int) $assetId;
+            }
+        }
+
+        return array_values(array_unique($ids));
+    }
+
+    private function assertReferencedAssetsOwned(Design $design, array $config): void
+    {
+        $ids = $this->configAssetIds($config);
+        if ($ids === []) {
+            return;
+        }
+
+        $owned = $design->assets()->whereIn('id', $ids)->pluck('id')->all();
+        if (array_diff($ids, $owned) !== []) {
+            throw ValidationException::withMessages([
+                'config' => 'The design references an image asset that does not belong to it.',
+            ]);
+        }
+    }
+
+    /**
+     * Copy image assets owned by the source design into the fork and remap the
+     * image element references so the fork can be edited independently.
+     */
+    private function copyAssetsToFork(Design $source, Design $fork, array $config): array
+    {
+        $ids = $this->configAssetIds($config);
+        if ($ids === []) {
+            return $config;
+        }
+
+        $assets = DesignAsset::whereIn('id', $ids)->where('design_id', $source->id)->get();
+        $map = [];
+
+        foreach ($assets as $asset) {
+            $disk = Storage::disk($asset->storage_disk);
+            if (!$disk->exists($asset->file_path)) {
+                continue;
+            }
+
+            $extension = pathinfo($asset->file_path, PATHINFO_EXTENSION) ?: 'bin';
+            $newPath = "design-assets/{$fork->id}/" . Str::uuid() . ".{$extension}";
+            $disk->copy($asset->file_path, $newPath);
+
+            $map[$asset->id] = DesignAsset::create([
+                'design_id' => $fork->id,
+                'uploaded_by' => auth()->id(),
+                'asset_type' => $asset->asset_type,
+                'storage_disk' => $asset->storage_disk,
+                'file_path' => $newPath,
+                'mime_type' => $asset->mime_type,
+                'file_size' => $asset->file_size,
+                'width' => $asset->width,
+                'height' => $asset->height,
+                'checksum' => $asset->checksum,
+                'license_source' => $asset->license_source,
+            ]);
+        }
+
+        $elements = [];
+        foreach (($config['design']['elements'] ?? []) as $element) {
+            if (is_array($element) && ($element['type'] ?? null) === 'image') {
+                $assetId = (int) ($element['assetId'] ?? $element['asset_id'] ?? 0);
+                if (!isset($map[$assetId])) {
+                    // Keep the config valid even if the source asset is missing.
+                    continue;
+                }
+
+                $copy = $map[$assetId];
+                $element['assetId'] = $copy->id;
+                unset($element['asset_id']);
+                $element['src'] = $copy->url;
+            }
+
+            $elements[] = $element;
+        }
+
+        $config['design']['elements'] = $elements;
+
+        return $config;
     }
 }
