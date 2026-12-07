@@ -20,6 +20,7 @@ export default function Dashboard({ myDesigns = [], myFavorites = [] }: { myDesi
                             {canModerate && <Link href={route('admin.reports.index')} className="px-4 py-2 rounded border text-sm">Report Queue</Link>}
                             {user?.role === 'admin' && <Link href={route('admin.audit-logs.index')} className="px-4 py-2 rounded border text-sm">Audit Logs</Link>}
                             {user?.role === 'admin' && <Link href={route('admin.tags.index')} className="px-4 py-2 rounded border text-sm">Tags</Link>}
+                            {user?.role === 'admin' && <Link href={route('admin.templates.index')} className="px-4 py-2 rounded border text-sm">Templates</Link>}
                             {user?.role === 'admin' && <Link href={route('admin.users.index')} className="px-4 py-2 rounded border text-sm">Users</Link>}
                             <Link href={route('studio.create')} className="px-4 py-2 rounded bg-black text-white text-sm">Create Design</Link>
                         </div>

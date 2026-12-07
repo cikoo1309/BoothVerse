@@ -1,83 +1,141 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import { FormEvent, useMemo, useState } from 'react';
+import DesignCanvas from '@/Components/design/DesignCanvas';
+import { OFFICIAL_TEMPLATES, configForTemplate, makeBlankConfig } from '@/lib/design/templates';
 
-type TemplateKey = 'strip2' | 'strip3' | 'single' | 'blank';
+type StoredTemplate = {
+    id: number;
+    name: string;
+    slug: string;
+    category?: string | null;
+    description?: string | null;
+    config: any;
+};
 
-function makeConfig(name: string, key: TemplateKey) {
-  const base = { schema_version: '1.0', design: { name, canvas: { width: 1200, height: 1800, background: '#f8f5f1' }, elements: [] as any[] } };
-  const els = base.design.elements;
-  els.push({ id: 'bg', type: 'shape', shape: 'rect', x: 0, y: 0, width: 1200, height: 1800, fill: '#f8f5f1', opacity: 1 });
-  els.push({ id: 'title', type: 'text', text: name || 'Open Booth', x: 100, y: 90, width: 1000, fontFamily: 'Arial', fontSize: 72, fontWeight: 700, color: '#1f2937', align: 'center' });
-  const slot = (id: string, y: number, h: number) => ({ id, type: 'photo_slot', x: 150, y, width: 900, height: h, borderWidth: 4, borderColor: '#111827', background: '#e5e7eb' });
-  if (key === 'strip3') { els.push(slot('slot-1', 220, 420), slot('slot-2', 670, 420), slot('slot-3', 1120, 420)); base.design.canvas.height = 1700; (els[0] as any).height = 1700; }
-  else if (key === 'single') { els.push(slot('slot-1', 260, 1100)); }
-  else if (key === 'blank') { /* no slots except one placeholder */ els.push(slot('slot-1', 260, 1100)); (els[1] as any).text = name || 'Blank Photobooth'; }
-  else { els.push(slot('slot-1', 220, 600), slot('slot-2', 860, 600)); }
-  els.push({ id: 'footer', type: 'text', text: 'Open Booth', x: 100, y: base.design.canvas.height - 120, width: 1000, fontFamily: 'Arial', fontSize: 36, fontWeight: 500, color: '#4b5563', align: 'center' });
-  return base;
+type TemplateOption = { id: string; name: string; description: string; category: string; config?: any };
+
+function clone<T>(value: T): T {
+    return JSON.parse(JSON.stringify(value));
 }
 
-const templates: { key: TemplateKey; label: string; desc: string }[] = [
-  { key: 'strip2', label: '2-Photo Strip', desc: 'Classic 2 slot portrait layout.' },
-  { key: 'strip3', label: '3-Photo Strip', desc: 'Three stacked photo slots.' },
-  { key: 'single', label: 'Single Frame', desc: 'One large photo slot.' },
-  { key: 'blank', label: 'Blank Photobooth', desc: 'Minimal starting point.' },
-];
+export default function Create({ templates = [] }: { templates?: StoredTemplate[] }) {
+    const options = useMemo<TemplateOption[]>(() => {
+        const stored = templates.map((template) => ({
+            id: `db:${template.id}`,
+            name: template.name,
+            description: template.description || '',
+            category: template.category || 'Official',
+            config: template.config,
+        }));
 
-export default function Create() {
-  const [name, setName] = useState('My Photobooth Design');
-  const [description, setDescription] = useState('');
-  const [templateKey, setTemplateKey] = useState<TemplateKey>('strip2');
-  const template = useMemo(() => makeConfig(name, templateKey), [name, templateKey]);
-  const form = useForm({ name, description, config: template as any });
+        const source = stored.length > 0
+            ? stored
+            : OFFICIAL_TEMPLATES.map((t) => ({ id: t.id, name: t.name, description: t.description, category: t.category }));
 
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    form.transform(() => ({ name, description, config: makeConfig(name, templateKey) }));
-    form.post(route('designs.store'));
-  };
+        return [
+            ...source,
+            { id: 'blank', name: 'Blank Photobooth', description: 'Minimal starting point with a single photo slot.', category: 'Custom Layout' },
+        ];
+    }, [templates]);
 
-  return (
-    <div className="min-h-screen bg-gray-50 text-gray-900">
-      <Head title="Create Design" />
-      <div className="max-w-3xl mx-auto p-6">
-        <Link href={route('designs.index')} className="text-sm text-gray-600 hover:underline">← Back</Link>
-        <h1 className="text-3xl font-semibold mt-2 mb-6">Create a design</h1>
-        <div className="bg-white border rounded-xl p-6">
-          <form onSubmit={submit} className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium mb-1">Name</label>
-              <input className="w-full border rounded px-3 py-2" value={name} onChange={e => setName(e.target.value)} required maxLength={255} />
+    const [name, setName] = useState('My Photobooth Design');
+    const [description, setDescription] = useState('');
+    const [templateId, setTemplateId] = useState<string>(options[0]?.id ?? 'blank');
+    const [errors, setErrors] = useState<any>({});
+    const form = useForm({ name, description });
+
+    const buildConfig = (id: string) => {
+        if (id === 'blank') return makeBlankConfig(name);
+        const option = options.find((o) => o.id === id);
+        if (option?.config) {
+            const config = clone(option.config);
+            config.design = { ...(config.design || {}), name };
+            return config;
+        }
+        return configForTemplate(id, name);
+    };
+
+    const previewConfig = useMemo(() => buildConfig(templateId), [templateId, name, options]);
+
+    const submit = (e: FormEvent) => {
+        e.preventDefault();
+        const config = buildConfig(templateId);
+        form.transform(() => ({ name, description, config }));
+        form.post(route('designs.store'), {
+            onError: (err) => setErrors(err),
+        });
+    };
+
+    return (
+        <div className="min-h-screen bg-[#FDFCF8] text-[#252525]">
+            <Head title="Create Design" />
+            <div className="mx-auto max-w-6xl p-6">
+                <Link href={route('designs.index')} className="text-sm text-gray-500 hover:underline">← Back to Explore</Link>
+                <h1 className="mt-2 text-3xl font-semibold">Create a design</h1>
+                <p className="mt-1 text-sm text-gray-600">
+                    Start from one of the official templates or a blank booth. Everything is editable in the Studio.
+                </p>
+
+                <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_360px]">
+                    <div className="rounded-xl border bg-white p-5">
+                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                            {options.map((option) => {
+                                const config = option.config ? (() => { const c = clone(option.config); c.design = { ...(c.design || {}), name }; return c; })() : option.id === 'blank' ? makeBlankConfig(name) : configForTemplate(option.id, name);
+                                const active = templateId === option.id;
+                                return (
+                                    <button
+                                        type="button"
+                                        key={option.id}
+                                        onClick={() => setTemplateId(option.id)}
+                                        className={`group overflow-hidden rounded-lg border p-2 text-left transition ${active ? 'border-black ring-1 ring-black' : 'border-gray-200 hover:border-gray-400'}`}
+                                    >
+                                        <div className="flex h-[200px] items-center justify-center overflow-hidden rounded bg-gray-100">
+                                            <DesignCanvas config={config} width={160} maxHeight={190} />
+                                        </div>
+                                        <div className="mt-2 text-sm font-medium">{option.name}</div>
+                                        <div className="text-[11px] text-gray-500">{option.category}</div>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </div>
+
+                    <div className="space-y-4">
+                        <div className="rounded-xl border bg-white p-5">
+                            <form onSubmit={submit} className="space-y-4">
+                                <div>
+                                    <label className="mb-1 block text-sm font-medium">Name</label>
+                                    <input className="w-full rounded border px-3 py-2" value={name} onChange={(e) => setName(e.target.value)} required maxLength={255} />
+                                    {errors.name && <p className="mt-1 text-xs text-red-600">{errors.name}</p>}
+                                </div>
+                                <div>
+                                    <label className="mb-1 block text-sm font-medium">Description (optional)</label>
+                                    <textarea className="w-full rounded border px-3 py-2" value={description} onChange={(e) => setDescription(e.target.value)} rows={4} maxLength={1000} />
+                                    {errors.description && <p className="mt-1 text-xs text-red-600">{errors.description}</p>}
+                                </div>
+                                <div className="rounded border bg-gray-50 p-3 text-xs text-gray-600">
+                                    A private draft is created with this configuration. You can edit it visually in the Studio and publish when ready.
+                                </div>
+                                {Object.keys(errors).length > 0 && (
+                                    <div className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                                        {Object.values(errors).map((err: any, i) => <div key={i}>{String(err)}</div>)}
+                                    </div>
+                                )}
+                                <button disabled={form.processing} className="w-full rounded bg-black px-4 py-2 text-sm font-medium text-white disabled:opacity-50">
+                                    {form.processing ? 'Creating…' : 'Create Draft'}
+                                </button>
+                            </form>
+                        </div>
+
+                        <div className="rounded-xl border bg-white p-5">
+                            <h2 className="mb-2 text-sm font-semibold">Preview</h2>
+                            <div className="flex justify-center rounded bg-gray-100 py-3">
+                                <DesignCanvas config={previewConfig} width={220} maxHeight={420} alt="Template preview" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div>
-              <label className="block text-sm font-medium mb-1">Description (optional)</label>
-              <textarea className="w-full border rounded px-3 py-2" value={description} onChange={e => setDescription(e.target.value)} rows={4} maxLength={1000} />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-2">Starter template</label>
-              <div className="grid sm:grid-cols-2 gap-2">
-                {templates.map(t => (
-                  <button type="button" key={t.key} onClick={() => setTemplateKey(t.key)} className={`text-left border rounded p-3 ${templateKey===t.key ? 'border-black bg-gray-50' : 'border-gray-200'}`}>
-                    <div className="font-medium text-sm">{t.label}</div>
-                    <div className="text-xs text-gray-600">{t.desc}</div>
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="text-sm text-gray-600 bg-gray-50 border rounded p-3">
-              A draft will be created from the selected starter config (editable JSON in studio). You can publish later to create an immutable version.
-            </div>
-            {Object.keys(form.errors).length > 0 && (
-              <div className="text-sm text-red-700 bg-red-50 border border-red-200 rounded p-3">
-                {Object.values(form.errors).map((e:any,i)=><div key={i}>{String(e)}</div>)}
-              </div>
-            )}
-            <button disabled={form.processing} className="px-4 py-2 rounded bg-black text-white text-sm disabled:opacity-50">
-              {form.processing ? 'Creating...' : 'Create Draft'}
-            </button>
-          </form>
         </div>
-      </div>
-    </div>
-  );
+    );
 }

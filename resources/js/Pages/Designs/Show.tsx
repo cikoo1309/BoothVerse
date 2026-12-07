@@ -1,8 +1,10 @@
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import DesignCanvas from '@/Components/design/DesignCanvas';
 
 type Props = {
   design: any;
+  previewConfig: any;
   isOwner: boolean;
   isFavorited: boolean;
   canFork: boolean;
@@ -12,7 +14,7 @@ type Props = {
   auth: { user: any };
 };
 
-export default function Show({ design, isOwner, isFavorited, canFork, canEdit, canPublish, licenses, auth }: Props) {
+export default function Show({ design, previewConfig, isOwner, isFavorited, canFork, canEdit, canPublish, licenses, auth }: Props) {
   const [licenseId, setLicenseId] = useState(design.license_id || (licenses[0]?.id ?? ''));
   const [changeDescription, setChangeDescription] = useState('');
   const flash: any = usePage().props.flash;
@@ -27,7 +29,7 @@ export default function Show({ design, isOwner, isFavorited, canFork, canEdit, c
     <div className="min-h-screen bg-gray-50 text-gray-900">
       <Head title={design.name} />
       <div className="max-w-5xl mx-auto p-6">
-        <div className="flex items-center justify-between gap-4 mb-6">
+        <div className="flex flex-col gap-4 mb-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <Link href={route('designs.index')} className="text-sm text-gray-600 hover:underline">← Back to Explore</Link>
             <h1 className="text-3xl font-semibold mt-2">{design.name}</h1>
@@ -36,36 +38,47 @@ export default function Show({ design, isOwner, isFavorited, canFork, canEdit, c
               {design.license ? ` · ${design.license.name}` : ''}
             </p>
           </div>
-          <div className="flex gap-2 flex-wrap justify-end">
+          <div className="flex gap-2 flex-wrap justify-start sm:justify-end">
             <Link href={route('capture.show', design.slug)} className="px-4 py-2 rounded bg-black text-white text-sm">Use This Design</Link>
             {auth.user && (
-              <button onClick={() => router.post(route('designs.favorite', design.slug), {}, { preserveScroll: true })} className="px-4 py-2 rounded border text-sm">
+              <button type="button" onClick={() => router.post(route('designs.favorite', design.slug), {}, { preserveScroll: true })} className="px-4 py-2 rounded border text-sm">
                 {isFavorited ? 'Unfavorite' : 'Favorite'}
               </button>
             )}
             {canFork && (
-              <button onClick={() => router.post(route('designs.fork', design.slug))} className="px-4 py-2 rounded border text-sm">Fork</button>
+              <button type="button" onClick={() => router.post(route('designs.fork', design.slug))} className="px-4 py-2 rounded border text-sm">Fork</button>
             )}
             {canEdit && (
               <Link href={route('studio.edit', design.slug)} className="px-4 py-2 rounded border text-sm">Edit</Link>
             )}
             {isOwner && design.visibility === 'published' && (
-              <button onClick={() => router.post(route('designs.unpublish', design.slug), {}, { preserveScroll: true })} className="px-4 py-2 rounded border text-sm">Unpublish</button>
+              <button type="button" onClick={() => router.post(route('designs.unpublish', design.slug), {}, { preserveScroll: true })} className="px-4 py-2 rounded border text-sm">Unpublish</button>
             )}
             {isOwner && (
-              <button onClick={() => { if (confirm('Delete this design?')) router.delete(route('designs.destroy', design.slug)); }} className="px-4 py-2 rounded border border-red-200 text-red-700 text-sm">Delete</button>
+              <button type="button" onClick={() => { if (confirm('Delete this design?')) router.delete(route('designs.destroy', design.slug)); }} className="px-4 py-2 rounded border border-red-200 text-red-700 text-sm">Delete</button>
             )}
           </div>
         </div>
 
-        {flash?.success && <div className="mb-4 p-3 rounded bg-green-50 border border-green-200 text-sm">{flash.success}</div>}
-        {flash?.error && <div className="mb-4 p-3 rounded bg-red-50 border border-red-200 text-sm">{flash.error}</div>}
+        {flash?.success && <div role="status" className="mb-4 p-3 rounded bg-green-50 border border-green-200 text-sm">{flash.success}</div>}
+        {flash?.error && <div role="alert" className="mb-4 p-3 rounded bg-red-50 border border-red-200 text-sm">{flash.error}</div>}
 
         <div className="grid md:grid-cols-3 gap-6">
           <div className="md:col-span-2 space-y-6">
             <div className="bg-white border rounded-xl p-4">
-              <div className="aspect-[4/5] bg-gray-100 rounded-lg flex items-center justify-center text-gray-400">
-                {design.preview_path ? <img src={design.preview_path} alt={design.name} className="max-h-full max-w-full object-contain" /> : <div className="text-center"><div className="text-5xl mb-2">🖼️</div><div className="text-sm">Preview not generated yet</div></div>}
+              <div className="flex max-h-[720px] items-center justify-center overflow-hidden rounded-lg bg-[#F4F2EC] p-2">
+                {previewConfig ? (
+                  <DesignCanvas config={previewConfig} width={420} maxHeight={700} alt={`${design.name} preview`} />
+                ) : design.preview_path ? (
+                  <img src={design.preview_path} alt={design.name} className="max-h-full max-w-full object-contain" />
+                ) : (
+                  <div className="text-center">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="mx-auto mb-2 h-12 w-12 text-gray-400">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
+                    </svg>
+                    <div className="text-sm">Preview not available</div>
+                  </div>
+                )}
               </div>
             </div>
             <div className="bg-white border rounded-xl p-4">
@@ -86,7 +99,7 @@ export default function Show({ design, isOwner, isFavorited, canFork, canEdit, c
                         <div className="font-medium">v{v.version_number} {design.latest_published_version_id === v.id && <span className="text-xs text-green-700">(latest)</span>}</div>
                         <div className="text-gray-600">{v.change_description || 'No change notes'}</div>
                         {isOwner && (
-                          <button onClick={() => { if (confirm(`Restore v${v.version_number} into working draft?`)) router.post(route('designs.versions.restore', [design.slug, v.id]), {}, { preserveScroll: true }); }} className="mt-1 text-xs text-blue-600 hover:underline">Restore to draft</button>
+                          <button type="button" onClick={() => { if (confirm(`Restore v${v.version_number} into working draft?`)) router.post(route('designs.versions.restore', [design.slug, v.id]), {}, { preserveScroll: true }); }} className="mt-1 text-xs text-blue-600 hover:underline">Restore to draft</button>
                         )}
                       </div>
                       <div className="text-gray-500 text-xs">{v.published_at ? new Date(v.published_at).toLocaleString() : ''}</div>
@@ -121,13 +134,13 @@ export default function Show({ design, isOwner, isFavorited, canFork, canEdit, c
               <div className="bg-white border rounded-xl p-4">
                 <h2 className="font-semibold mb-2">Report design</h2>
                 <form onSubmit={(e)=>{e.preventDefault(); reportForm.post(route('designs.report', design.slug), { preserveScroll: true, onSuccess: ()=>reportForm.reset('details') });}} className="space-y-2">
-                  <select className="w-full border rounded px-3 py-2 text-sm" value={reportForm.data.reason} onChange={e=>reportForm.setData('reason', e.target.value)}>
+                  <select aria-label="Report reason" className="w-full border rounded px-3 py-2 text-sm" value={reportForm.data.reason} onChange={e=>reportForm.setData('reason', e.target.value)}>
                     <option value="inappropriate">Inappropriate</option>
                     <option value="spam">Spam</option>
                     <option value="copyright">Copyright</option>
                     <option value="other">Other</option>
                   </select>
-                  <textarea className="w-full border rounded px-3 py-2 text-sm" rows={3} placeholder="Details (optional)" value={reportForm.data.details} onChange={e=>reportForm.setData('details', e.target.value)} />
+                  <textarea aria-label="Report details" className="w-full border rounded px-3 py-2 text-sm" rows={3} placeholder="Details (optional)" value={reportForm.data.details} onChange={e=>reportForm.setData('details', e.target.value)} />
                   <button disabled={reportForm.processing} className="px-3 py-2 border rounded text-sm">Submit report</button>
                 </form>
               </div>

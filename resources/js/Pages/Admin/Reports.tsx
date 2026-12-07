@@ -1,4 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
+import Pagination from '@/Components/Pagination';
 
 export default function Reports({ reports }: { reports: any }) {
   const act = (id: number, payload: any) => router.patch(route('admin.reports.resolve', id), payload);
@@ -10,7 +11,7 @@ export default function Reports({ reports }: { reports: any }) {
           <h1 className="text-2xl font-semibold">Report Queue</h1>
           <Link href={route('dashboard')} className="text-sm text-gray-600 hover:underline">Dashboard</Link>
         </div>
-        <div className="bg-white border rounded-xl overflow-hidden">
+        <div className="bg-white border rounded-xl overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-gray-50 text-left">
               <tr>
@@ -39,6 +40,7 @@ export default function Reports({ reports }: { reports: any }) {
             </tbody>
           </table>
         </div>
+        <Pagination paginator={reports} />
       </div>
     </div>
   );

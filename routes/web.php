@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminTagController;
+use App\Http\Controllers\AdminTemplateController;
 use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\CreatorController;
@@ -24,11 +25,12 @@ Route::get('/', function () {
 Route::get('/dashboard', function () {
     $user = auth()->user();
     return Inertia::render('Dashboard', [
-        'myDesigns' => $user->designs()->latest()->get(['id','name','slug','visibility','updated_at','published_at','fork_count','usage_count']),
+        'myDesigns' => $user->designs()->latest()->limit(100)->get(['id','name','slug','visibility','updated_at','published_at','fork_count','usage_count']),
         'myFavorites' => $user->favorites()
             ->with('user:id,username,name')
             ->where('designs.visibility', 'published')
             ->latest('design_favorites.created_at')
+            ->limit(100)
             ->get(['designs.id','designs.name','designs.slug','designs.visibility','designs.user_id']),
     ]);
 })->middleware(['auth', 'verified'])->name('dashboard');
@@ -57,11 +59,21 @@ Route::middleware('auth')->group(function () {
     Route::get('/admin/tags', [AdminTagController::class, 'index'])->name('admin.tags.index');
     Route::post('/admin/tags', [AdminTagController::class, 'store'])->name('admin.tags.store');
     Route::delete('/admin/tags/{tag}', [AdminTagController::class, 'destroy'])->name('admin.tags.destroy');
+    Route::get('/admin/templates', [AdminTemplateController::class, 'index'])->name('admin.templates.index');
+    Route::post('/admin/templates', [AdminTemplateController::class, 'store'])->name('admin.templates.store');
+    Route::patch('/admin/templates/{template}', [AdminTemplateController::class, 'update'])->name('admin.templates.update');
+    Route::delete('/admin/templates/{template}', [AdminTemplateController::class, 'destroy'])->name('admin.templates.destroy');
     Route::get('/admin/users', [AdminUserController::class, 'index'])->name('admin.users.index');
     Route::patch('/admin/users/{user}', [AdminUserController::class, 'update'])->name('admin.users.update');
 
     Route::get('/studio/new', function () {
-        return inertia('Studio/Create');
+        $templates = \App\Models\DesignTemplate::active()
+            ->ordered()
+            ->get(['id', 'name', 'slug', 'category', 'description', 'config']);
+
+        return inertia('Studio/Create', [
+            'templates' => $templates,
+        ]);
     })->name('studio.create');
 
     Route::get('/studio/{design:slug}/edit', function (Design $design) {

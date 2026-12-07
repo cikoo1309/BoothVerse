@@ -17,7 +17,7 @@ export default function Tags({ tags }: { tags: any[] }) {
           </form>
           {form.errors.name && <div className="text-sm text-red-600 mt-2">{form.errors.name}</div>}
         </div>
-        <div className="bg-white border rounded-xl overflow-hidden">
+        <div className="bg-white border rounded-xl overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-gray-50 text-left"><tr><th className="p-3">Name</th><th className="p-3">Slug</th><th className="p-3">Designs</th><th className="p-3">Action</th></tr></thead>
             <tbody>

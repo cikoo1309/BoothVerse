@@ -1,4 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
+import DesignCanvas from '@/Components/design/DesignCanvas';
+import Pagination from '@/Components/Pagination';
 
 export default function CreatorShow({ creator, designs }: { creator: any; designs: any }) {
   return (
@@ -18,13 +20,20 @@ export default function CreatorShow({ creator, designs }: { creator: any; design
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {designs.data.map((d: any) => (
               <Link key={d.id} href={route('designs.show', d.slug)} className="bg-white border rounded-xl p-4 hover:border-gray-400">
-                <div className="aspect-[4/5] bg-gray-100 rounded-lg mb-3 flex items-center justify-center text-gray-400 text-sm">Preview</div>
+                <div className="mb-3 flex h-48 items-center justify-center overflow-hidden rounded-lg bg-[#F4F2EC]">
+                  {d.preview_config ? (
+                    <DesignCanvas config={d.preview_config} width={180} maxHeight={180} alt={`${d.name} preview`} />
+                  ) : (
+                    <span className="text-sm text-gray-400">Preview</span>
+                  )}
+                </div>
                 <div className="font-medium line-clamp-1">{d.name}</div>
                 <div className="text-xs text-gray-500 mt-1">{d.license?.name || 'No license'}</div>
               </Link>
             ))}
           </div>
         )}
+        <Pagination paginator={designs} />
       </div>
     </div>
   );

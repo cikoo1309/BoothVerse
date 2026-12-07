@@ -1,4 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
+import Pagination from '@/Components/Pagination';
 
 export default function Users({ users }: { users: any }) {
   const update = (id:number, role:string, status:string) => router.patch(route('admin.users.update', id), { role, status }, { preserveScroll: true });
@@ -10,7 +11,7 @@ export default function Users({ users }: { users: any }) {
           <h1 className="text-2xl font-semibold">Manage Users</h1>
           <Link href={route('dashboard')} className="text-sm text-gray-600 hover:underline">Dashboard</Link>
         </div>
-        <div className="bg-white border rounded-xl overflow-hidden">
+        <div className="bg-white border rounded-xl overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-gray-50 text-left"><tr><th className="p-3">User</th><th className="p-3">Email</th><th className="p-3">Role</th><th className="p-3">Status</th><th className="p-3">Action</th></tr></thead>
             <tbody>
@@ -34,6 +35,7 @@ export default function Users({ users }: { users: any }) {
             </tbody>
           </table>
         </div>
+        <Pagination paginator={users} />
       </div>
     </div>
   );

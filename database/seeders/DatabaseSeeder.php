@@ -12,6 +12,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             LicenseSeeder::class,
             TagSeeder::class,
+            DesignTemplateSeeder::class,
         ]);
 
         User::factory()->create([

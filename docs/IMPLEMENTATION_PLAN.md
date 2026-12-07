@@ -39,9 +39,9 @@ Gate 1: Periksa konsistensi schema, database, renderer, dan alur pengguna sebelu
 | F2-4 | Create core models + relationships + policies | Completed | app/Models/, app/Policies/ |
 | F2-5 | Setup storage configuration for assets | Completed | config/filesystems.php |
 | F2-6 | Implement DesignSchemaValidator service | Completed | app/Services/DesignSchemaValidator.php |
-| F2-7 | Implement error handling convention | In Progress | app/Exceptions/ |
-| F2-8 | Basic layout/navigation | Pending | resources/js/, routes/web.php |
-| F2-9 | Test foundation (auth, migration, schema validation) | Pending | tests/ |
+| F2-7 | Implement error handling convention | Completed (Inertia Error page for 403/404/419/429/500/503) | bootstrap/app.php, resources/js/Pages/Error.tsx |
+| F2-8 | Basic layout/navigation | Completed | resources/js/, routes/web.php |
+| F2-9 | Test foundation (auth, migration, schema validation) | Completed | tests/ |
 
 Gate 2: Migration, authentication, authorization, dan schema validation harus lulus test.
 
@@ -49,14 +49,14 @@ Gate 2: Migration, authentication, authorization, dan schema validation harus lu
 
 | Task ID | Tujuan | Status | File yang Terdampak |
 |---------|--------|--------|---------------------|
-| F3-1 | Implement Preset Registry | Pending | app/Services/PresetRegistry.php |
-| F3-2 | Implement SVG-based renderer | Pending | resources/js/components/renderer/ |
-| F3-3 | Photo slot rendering with fit | Pending | resources/js/components/renderer/ |
-| F3-4 | Text, shape, background, border, decoration | Pending | resources/js/components/renderer/ |
-| F3-5 | Safe margin and clipping | Pending | resources/js/components/renderer/ |
-| F3-6 | Preview thumbnail generation | Pending | resources/js/components/renderer/ |
-| F3-7 | Export PNG/JPEG | Pending | resources/js/components/renderer/export/ |
-| F3-8 | Vertical slice test | Pending | tests/, resources/js/ |
+| F3-1 | Implement Preset Registry | Completed | resources/js/lib/design/presets.ts |
+| F3-2 | Implement Canvas-based renderer (ADR-002 amended) | Completed | resources/js/lib/design/render.ts |
+| F3-3 | Photo slot rendering with fit | Completed | resources/js/lib/design/render.ts |
+| F3-4 | Text, shape, decoration, background, border | Completed | resources/js/lib/design/render.ts |
+| F3-5 | Safe margin and clipping | Completed | resources/js/lib/design/render.ts |
+| F3-6 | Preview thumbnail generation | Completed | resources/js/Components/design/DesignCanvas.tsx |
+| F3-7 | Export PNG/JPEG | Completed | resources/js/lib/design/render.ts |
+| F3-8 | Vertical slice test | Completed (backend flow + Inertia contract tests) | tests/ |
 
 Gate 3: Preview dan export harus terbukti menggunakan sumber konfigurasi yang sama.
 
@@ -64,11 +64,11 @@ Gate 3: Preview dan export harus terbukti menggunakan sumber konfigurasi yang sa
 
 | Task ID | Template | Status |
 |---------|----------|--------|
-| F4-1 | Template 01 — Classic Strip (600x1800) | Pending |
-| F4-2 | Template 02 — Minimal Editorial | Pending |
-| F4-3 | Template 03 — Retro Film | Pending |
-| F4-4 | Template 04 — Soft Pastel | Pending |
-| F4-5 | Template 05 — Celebration | Pending |
+| F4-1 | Template 01 — Classic Strip (600x1800) | Completed |
+| F4-2 | Template 02 — Minimal Editorial | Completed |
+| F4-3 | Template 03 — Retro Film | Completed |
+| F4-4 | Template 04 — Soft Pastel | Completed |
+| F4-5 | Template 05 — Celebration | Completed |
 
 Gate 4: Kelima template lolos workflow di atas.
 
@@ -76,16 +76,16 @@ Gate 4: Kelima template lolos workflow di atas.
 
 | Task ID | Tujuan | Status |
 |---------|--------|--------|
-| F5-1 | Three-panel editor layout | Pending |
-| F5-2 | Add/select/move/resize/delete/duplicate elements | Pending |
-| F5-3 | Property panel per element type | Pending |
-| F5-4 | Layer ordering | Pending |
-| F5-5 | Zoom/pan/fit canvas | Pending |
-| F5-6 | Undo/redo with command stack | Pending |
-| F5-7 | Save/autosave with debounce | Pending |
-| F5-8 | Reopen draft without data loss | Pending |
-| F5-9 | Validation boundary | Pending |
-| F5-10 | Mobile interaction baseline | Pending |
+| F5-1 | Three-panel editor layout | Completed |
+| F5-2 | Add/select/move/resize/delete/duplicate elements | Completed |
+| F5-3 | Property panel per element type | Completed |
+| F5-4 | Layer ordering | Completed |
+| F5-5 | Zoom/pan/fit canvas | Completed (zoom, fit, scroll-pan via Pan mode / Space) |
+| F5-6 | Undo/redo with command stack | Completed |
+| F5-7 | Save/autosave with debounce | Completed |
+| F5-8 | Reopen draft without data loss | Completed |
+| F5-9 | Validation boundary | Completed (shared DesignSchemaValidator) |
+| F5-10 | Mobile interaction baseline | Completed (panel toggles on small screens) |
 
 Gate 5: Pengguna dapat membuat dan menyimpan desain tanpa data hilang.
 
@@ -93,16 +93,16 @@ Gate 5: Pengguna dapat membuat dan menyimpan desain tanpa data hilang.
 
 | Task ID | Tujuan | Status |
 |---------|--------|--------|
-| F6-1 | Camera permission flow | Pending |
-| F6-2 | Live preview with camera selection | Pending |
-| F6-3 | Countdown timer | Pending |
-| F6-4 | Multi-photo capture | Pending |
-| F6-5 | Retake individual photo | Pending |
-| F6-6 | Review results | Pending |
-| F6-7 | Populate photo slots | Pending |
-| F6-8 | Render final result | Pending |
-| F6-9 | PNG/JPEG download | Pending |
-| F6-10 | Cleanup media resources | Pending |
+| F6-1 | Camera permission flow | Completed |
+| F6-2 | Live preview with camera selection | Completed (device picker after permission) |
+| F6-3 | Countdown timer | Completed (0/3/5s) |
+| F6-4 | Multi-photo capture | Completed |
+| F6-5 | Retake individual photo | Completed |
+| F6-6 | Review results | Completed |
+| F6-7 | Populate photo slots | Completed |
+| F6-8 | Render final result | Completed (shared renderer) |
+| F6-9 | PNG/JPEG download | Completed |
+| F6-10 | Cleanup media resources | Completed |
 
 Gate 6: Uji camera mock dan manual test di browser/perangkat nyata.
 
@@ -110,14 +110,14 @@ Gate 6: Uji camera mock dan manual test di browser/perangkat nyata.
 
 | Task ID | Tujuan | Status |
 |---------|--------|--------|
-| F7-1 | Public design catalog with search/filter/sort/pagination | Pending |
-| F7-2 | Design detail page | Pending |
-| F7-3 | Publish/version snapshots | Pending |
-| F7-4 | Fork with lineage and attribution | Pending |
-| F7-5 | License registry and compatibility check | Pending |
-| F7-6 | Favorites | Pending |
-| F7-7 | Usage tracking | Pending |
-| F7-8 | Creator profile page | Pending |
+| F7-1 | Public design catalog with search/filter/sort/pagination | Completed |
+| F7-2 | Design detail page | Completed |
+| F7-3 | Publish/version snapshots | Completed |
+| F7-4 | Fork with lineage and attribution | Completed |
+| F7-5 | License registry and compatibility check | Completed |
+| F7-6 | Favorites | Completed |
+| F7-7 | Usage tracking | Completed |
+| F7-8 | Creator profile page | Completed |
 
 Gate 7: Pengguna kedua dapat menemukan dan mem-fork desain tanpa mengubah sumber.
 
@@ -125,15 +125,15 @@ Gate 7: Pengguna kedua dapat menemukan dan mem-fork desain tanpa mengubah sumber
 
 | Task ID | Tujuan | Status |
 |---------|--------|--------|
-| F8-1 | My Designs | Pending |
-| F8-2 | My Forks | Pending |
-| F8-3 | My Favorites | Pending |
-| F8-4 | Design Activity | Pending |
-| F8-5 | Account Settings | Pending |
-| F8-6 | Report submission | Pending |
-| F8-7 | Moderation queue | Pending |
-| F8-8 | Official template management | Pending |
-| F8-9 | Audit log | Pending |
+| F8-1 | My Designs | Completed |
+| F8-2 | My Forks | Completed |
+| F8-3 | My Favorites | Completed |
+| F8-4 | Design Activity | Completed |
+| F8-5 | Account Settings | Completed |
+| F8-6 | Report submission | Completed |
+| F8-7 | Moderation queue | Completed |
+| F8-8 | Official template management | Completed (DB registry + admin CRUD + seeded official set) |
+| F8-9 | Audit log | Completed |
 
 Gate 8: Role dan policy diuji untuk memastikan pengguna tidak dapat mengakses tindakan administratif tanpa izin.
 
@@ -141,17 +141,47 @@ Gate 8: Role dan policy diuji untuk memastikan pengguna tidak dapat mengakses ti
 
 | Task ID | Tujuan | Status |
 |---------|--------|--------|
-| F9-1 | Security review | Pending |
-| F9-2 | Privacy review | Pending |
-| F9-3 | Responsive review | Pending |
-| F9-4 | Accessibility review | Pending |
-| F9-5 | Performance review | Pending |
-| F9-6 | Full test suite | Pending |
-| F9-7 | Error/empty/loading states | Pending |
-| F9-8 | Documentation | Pending |
-| F9-9 | Environment configuration and deployment instructions | Pending |
+| F9-1 | Security review | Completed (initial: gates audited, security headers, throttles) |
+| F9-2 | Privacy review | Completed (initial; no photo upload, hide working_config + email) |
+| F9-3 | Responsive review | Completed (initial; catalog, capture, studio, admin tables, detail header) |
+| F9-4 | Accessibility review | Completed (initial; labels, roles, live regions, pagination nav, icons aria-hidden) |
+| F9-5 | Performance review | Completed (initial; composite indexes incl. created/updated, Inertia filter navigation, bounded dashboard) |
+| F9-6 | Full test suite | Completed (56 tests / 233 assertions) |
+| F9-7 | Error/empty/loading states | Completed (Inertia progress, empty states, error page) |
+| F9-8 | Documentation | Completed (README + docs updated) |
+| F9-9 | Environment configuration and deployment instructions | Completed (README setup + deploy notes) |
 
 Gate 9: Jangan menyatakan MVP selesai jika acceptance criteria belum terpenuhi atau ada blocker kritis.
+
+## Fase 10 — Vertical Slice Hardening (current pass)
+
+| Task | Status | Catatan |
+|------|--------|---------|
+| Shared canvas renderer untuk preview + export | Completed | `resources/js/lib/design/render.ts`; ADR-002 diamended |
+| Lima template resmi + blank | Completed | `resources/js/lib/design/templates.ts` |
+| Template registry persisten + admin management | Completed | `design_templates` table, `DesignTemplateSeeder`, `AdminTemplateController`, `Admin/Templates.tsx`; Studio create consumes active DB templates |
+| Visual Design Studio (three-panel, drag/resize, layers, undo/redo, autosave, publish) | Completed | `resources/js/Pages/Studio/` |
+| Capture flow dengan privacy gate, countdown, retake, export | Completed | `resources/js/Pages/Capture/Show.tsx` |
+| Preview config di Explore/Creator tanpa membocorkan `working_config` | Completed | `DesignController`, `CreatorController` |
+| Backend validation tunggal | Completed | `App\Services\DesignSchemaValidator` + `DesignController` |
+| Test validator dan Inertia contract | Completed | `tests/Unit/DesignSchemaValidatorTest.php`, `tests/Feature/DesignPreviewTest.php` |
+| Vertical slice create → publish → capture → usage | Completed | `tests/Feature/CaptureVerticalSliceTest.php` (dedupe + version validation) |
+| Pan canvas | Completed | Pan mode button + hold Space; scroll-based |
+| Camera device picker | Completed | Enumerate after permission, switch via `deviceId` |
+| Privacy pass | Completed | Photos stay local; usage ignores payload extras; email + working_config hidden publicly |
+| Decoration element rendering | Completed | Confetti/dots/stars/hearts/stripes/frame in renderer + studio controls |
+| Mobile interaction baseline | Completed | Design/Edit panel toggles replace sidebars under `lg` |
+| Error/loading states | Completed | Inertia progress bar, empty states, production `Error` page |
+| Accessibility pass | Completed (initial) | Live regions for save/countdown, aria labels, dialog semantics, icon aria-hidden |
+| Performance pass | Completed (initial) | Composite query indexes incl. created/updated; filters use Inertia navigation; dashboard bounded |
+| Pagination & table overflow | Completed | Shared `Pagination` component on catalog/creator/admin; admin tables scroll horizontally |
+| Setup/deploy docs | Completed | `README.md` covers setup, commands, privacy, deployment |
+| Security pass | Completed (initial) | Gate audit; `SecurityHeaders` middleware; existing usage/report throttles |
+| Build & test gate | Completed | `npm run build`, `php artisan test` => 56 passed |
+
+Known follow-ups:
+- Full browser E2E run remains (no automated browser harness yet).
+- Remote image/`image` element rendering is intentionally not implemented (CORS/export safety).
 
 ## Definition of Done — MVP
 

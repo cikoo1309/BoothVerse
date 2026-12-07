@@ -8,13 +8,15 @@ Alasan: Repository baru tanpa stack yang ada. Default stack dari spesifikasi Sec
 
 Trade-off: Laravel Breeze dipilih di atas Jetstream karena lebih ringan dan cukup untuk MVP. Inertia.js dipilih untuk menghindari membangun API terpisah dan frontend SPA yang kompleks.
 
-## ADR-002: Renderer — SVG-based Scene Graph
+## ADR-002: Renderer — Canvas 2D Scene Renderer (amended)
 
-Keputusan: Renderer berbasis SVG untuk layout, teks, border, shape, dan clipping photo slot. Export melalui SVG -> Canvas -> Blob (PNG/JPEG).
+Status: Amended (2026-12). Original decision was SVG-based; implementation uses the Canvas 2D API.
 
-Alasan: Memastikan konsistensi antara preview dan export (satu sumber konfigurasi). SVG memungkinkan scaling tanpa kehilangan kualitas dan mudah untuk clipping/masking photo slot.
+Keputusan: Renderer tunggal berbasis Canvas 2D (`resources/js/lib/design/render.ts`) untuk preview dan export. Fungsi `renderDesign()` menggambar background, shape, image, photo slot (dengan fit cover/contain/fill + clipping + rotasi), dan teks (multiline, align, letter-spacing) ke satu `<canvas>`. `exportDesign()` merender ke canvas offscreen pada skala export lalu menghasilkan Blob PNG/JPEG.
 
-Trade-off: SVG renderer memerlukan penanganan font loading (document.fonts.ready) dan image loading sebelum export. Tidak cocok untuk efek raster kompleks (grain, blur) tanpa Canvas API tambahan.
+Alasan: Satu jalur render untuk preview di kartu Explore, Studio, dan Capture sehingga hasil export identik dengan yang dilihat pengguna. Canvas 2D lebih sederhana untuk clipping foto dan export raster synchronous dibanding pipeline SVG -> Canvas, tanpa masalah font loading pada tahap export. Kebutuhan MVP tidak membutuhkan scene graph yang dapat di-query.
+
+Trade-off: Tidak resolution-independent seperti SVG; preview memakai skala tetap (mis. 0.2–0.35) lalu export pada skala penuh. Efek raster kompleks (grain/blur) belum didukung. Perlu menggambar manual untuk future features (mis. shadow, gradient) alih-alih atribut SVG. ADR ini menggantikan keputusan renderer SVG sebelumnya.
 
 ## ADR-003: Capture — Local-First, No Server Storage
 

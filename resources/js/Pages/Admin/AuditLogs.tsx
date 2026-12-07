@@ -1,4 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
+import Pagination from '@/Components/Pagination';
 
 export default function AuditLogs({ logs }: { logs: any }) {
   return (
@@ -9,7 +10,7 @@ export default function AuditLogs({ logs }: { logs: any }) {
           <h1 className="text-2xl font-semibold">Audit Logs</h1>
           <Link href={route('dashboard')} className="text-sm text-gray-600 hover:underline">Dashboard</Link>
         </div>
-        <div className="bg-white border rounded-xl overflow-hidden">
+        <div className="bg-white border rounded-xl overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-gray-50 text-left"><tr><th className="p-3">Time</th><th className="p-3">User</th><th className="p-3">Action</th><th className="p-3">Target</th><th className="p-3">New values</th></tr></thead>
             <tbody>
@@ -26,6 +27,7 @@ export default function AuditLogs({ logs }: { logs: any }) {
             </tbody>
           </table>
         </div>
+        <Pagination paginator={logs} />
       </div>
     </div>
   );

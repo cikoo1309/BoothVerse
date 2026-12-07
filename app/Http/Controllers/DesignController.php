@@ -7,6 +7,7 @@ use App\Models\Design;
 use App\Models\DesignVersion;
 use App\Models\License;
 use App\Models\Tag;
+use App\Services\DesignSchemaValidator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
@@ -15,7 +16,7 @@ class DesignController extends Controller
     public function index(Request $request)
     {
         $query = Design::published()
-            ->with(['user', 'license', 'tags'])
+            ->with(['user:id,name,username,profile_image_path', 'license', 'tags', 'latestPublishedVersion:id,design_id,design_config'])
             ->latest();
 
         if ($search = $request->input('search')) {
@@ -53,6 +54,12 @@ class DesignController extends Controller
         }
 
         $designs = $query->paginate(12)->withQueryString();
+        $designs->through(function (Design $design) {
+            $design->setAttribute('preview_config', $design->latestPublishedVersion?->design_config ?? $design->working_config);
+            $design->unsetRelation('latestPublishedVersion');
+            $design->makeHidden(['working_config']);
+            return $design;
+        });
         $licenses = License::where('active', true)->get();
         $tags = Tag::all();
 
@@ -72,10 +79,23 @@ class DesignController extends Controller
             abort(404);
         }
 
-        $design->load(['user', 'license', 'tags', 'forkRelationship.sourceDesign.user', 'forkRelationship.originalDesign.user', 'forkRelationship.originalCreator']);
+        $design->load([
+            'user:id,name,username,profile_image_path,bio',
+            'license',
+            'tags',
+            'latestPublishedVersion',
+            'forkRelationship.sourceDesign.user:id,name,username',
+            'forkRelationship.originalDesign.user:id,name,username',
+            'forkRelationship.originalCreator:id,name,username',
+        ]);
         $design->setRelation('versions', $design->versions()->with('license')->orderByDesc('version_number')->get());
 
+        $previewConfig = $design->latestPublishedVersion?->design_config ?? $design->working_config;
+
         $isOwner = $user && $design->user_id === $user->id;
+        if (!$isOwner) {
+            $design->makeHidden(['working_config']);
+        }
         $isFavorited = $user ? $design->favoritedBy()->where('user_id', $user->id)->exists() : false;
         $canFork = $user ? Gate::forUser($user)->allows('fork', $design) : false;
         $canEdit = $user ? Gate::forUser($user)->allows('update', $design) : false;
@@ -83,6 +103,7 @@ class DesignController extends Controller
 
         return inertia('Designs/Show', [
             'design' => $design,
+            'previewConfig' => $previewConfig,
             'isOwner' => $isOwner,
             'isFavorited' => $isFavorited,
             'canFork' => $canFork,
@@ -99,8 +120,11 @@ class DesignController extends Controller
         if ($design->visibility !== 'published' && !$canViewNonPublic) {
             abort(404);
         }
-        $design->load(['user', 'license', 'latestPublishedVersion']);
+        $design->load(['user:id,name,username,profile_image_path', 'license', 'latestPublishedVersion']);
         $config = $design->latestPublishedVersion?->design_config ?? $design->working_config;
+        if (!$user || $design->user_id !== $user->id) {
+            $design->makeHidden(['working_config']);
+        }
         return inertia('Capture/Show', [
             'design' => $design,
             'config' => $config,
@@ -200,10 +224,9 @@ class DesignController extends Controller
             return back()->withErrors(['config' => 'Invalid design configuration.']);
         }
 
-        // Keep slug stable after publish to avoid breaking links.
-        $slug = $design->visibility === 'published'
-            ? $design->slug
-            : Design::generateSlug($validated['name'], $design->id);
+        // Slugs are stable once created so shared links keep resolving,
+        // including draft autosaves from the Studio.
+        $slug = $design->slug;
 
         $design->update([
             'name' => $validated['name'],
@@ -369,40 +392,6 @@ class DesignController extends Controller
 
     private function validateDesignConfig(array $config): bool
     {
-        if (($config['schema_version'] ?? null) !== '1.0') return false;
-        $design = $config['design'] ?? null;
-        if (!is_array($design)) return false;
-        foreach (['name','canvas','elements'] as $key) {
-            if (!array_key_exists($key, $design)) return false;
-        }
-        if (!is_string($design['name']) || trim($design['name']) === '') return false;
-        if (!is_array($design['canvas'])) return false;
-        $w = $design['canvas']['width'] ?? null;
-        $h = $design['canvas']['height'] ?? null;
-        if (!is_numeric($w) || !is_numeric($h) || (float)$w <= 0 || (float)$h <= 0) return false;
-        if ((float)$w > 6000 || (float)$h > 6000) return false;
-        if (!is_array($design['elements']) || count($design['elements']) < 1 || count($design['elements']) > 200) return false;
-
-        $allowed = ['photo_slot','text','shape','image','decoration','date_label'];
-        $ids = [];
-        $slotCount = 0;
-        foreach ($design['elements'] as $el) {
-            if (!is_array($el) || !isset($el['type'], $el['id'])) return false;
-            if (!is_string($el['id']) || $el['id'] === '' || isset($ids[$el['id']])) return false;
-            $ids[$el['id']] = true;
-            if (!in_array($el['type'], $allowed, true)) return false;
-            foreach (['x','y','width','height'] as $k) {
-                if (isset($el[$k]) && !is_numeric($el[$k])) return false;
-            }
-            if (isset($el['width']) && (float)$el['width'] < 0) return false;
-            if (isset($el['height']) && (float)$el['height'] < 0) return false;
-            if ($el['type'] === 'photo_slot') {
-                $slotCount++;
-                if (!is_numeric($el['width'] ?? null) || !is_numeric($el['height'] ?? null)) return false;
-                if ((float)$el['width'] <= 0 || (float)$el['height'] <= 0) return false;
-            }
-            if ($el['type'] === 'text' && isset($el['text']) && !is_string($el['text'])) return false;
-        }
-        return $slotCount >= 1;
+        return app(DesignSchemaValidator::class)->passes($config);
     }
 }

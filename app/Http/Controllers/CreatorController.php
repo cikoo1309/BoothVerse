@@ -11,9 +11,16 @@ class CreatorController extends Controller
     {
         $designs = $user->designs()
             ->published()
-            ->with(['license', 'tags'])
+            ->with(['license', 'tags', 'latestPublishedVersion:id,design_id,design_config'])
             ->latest('published_at')
             ->paginate(12);
+
+        $designs->through(function ($design) {
+            $design->setAttribute('preview_config', $design->latestPublishedVersion?->design_config ?? $design->working_config);
+            $design->unsetRelation('latestPublishedVersion');
+            $design->makeHidden(['working_config']);
+            return $design;
+        });
 
         return Inertia::render('Creators/Show', [
             'creator' => [
