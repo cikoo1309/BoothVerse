@@ -42,6 +42,14 @@ class DesignController extends Controller
             });
         }
 
+        if (($slotCount = $request->input('slot_count')) !== null && $slotCount !== '') {
+            $query->where('slot_count', (int) $slotCount);
+        }
+
+        if (($orientation = $request->input('orientation')) && in_array($orientation, ['portrait', 'landscape', 'square'], true)) {
+            $query->where('orientation', $orientation);
+        }
+
         $sort = $request->input('sort', 'newest');
         switch ($sort) {
             case 'recently_updated':
@@ -67,11 +75,19 @@ class DesignController extends Controller
         $licenses = License::where('active', true)->get();
         $tags = Tag::all();
 
+        $slotCountOptions = Design::published()
+            ->whereNotNull('slot_count')
+            ->distinct()
+            ->orderBy('slot_count')
+            ->pluck('slot_count')
+            ->values();
+
         return inertia('Designs/Index', [
             'designs' => $designs,
             'licenses' => $licenses,
             'tags' => $tags,
-            'filters' => $request->only(['search', 'tag', 'license', 'sort']),
+            'slotCountOptions' => $slotCountOptions,
+            'filters' => $request->only(['search', 'tag', 'license', 'sort', 'slot_count', 'orientation']),
         ]);
     }
 
@@ -200,7 +216,7 @@ class DesignController extends Controller
 
         $slug = Design::generateSlug($validated['name']);
 
-        $design = Design::create([
+        $design = Design::create(array_merge([
             'user_id' => auth()->id(),
             'name' => $validated['name'],
             'slug' => $slug,
@@ -209,7 +225,7 @@ class DesignController extends Controller
             'schema_version' => $config['schema_version'] ?? '1.0',
             'visibility' => 'draft',
             'license_id' => null,
-        ]);
+        ], Design::metadataFromConfig($config)));
 
         return redirect()->route('studio.edit', $design)
             ->with('success', 'Design created successfully.');
@@ -238,13 +254,13 @@ class DesignController extends Controller
 
         $this->assertReferencedAssetsOwned($design, $config);
 
-        $design->update([
+        $design->update(array_merge([
             'name' => $validated['name'],
             'slug' => $slug,
             'description' => $validated['description'] ?? null,
             'working_config' => $config,
             'schema_version' => $config['schema_version'] ?? '1.0',
-        ]);
+        ], Design::metadataFromConfig($config)));
 
         if (array_key_exists('tags', $validated)) {
             $design->tags()->sync($validated['tags'] ?? []);
@@ -324,10 +340,10 @@ class DesignController extends Controller
             return back()->with('error', 'Cannot restore: version config is invalid.');
         }
 
-        $design->update([
+        $design->update(array_merge([
             'working_config' => $config,
             'schema_version' => $version->schema_version ?? $design->schema_version,
-        ]);
+        ], Design::metadataFromConfig($config)));
 
         return back()->with('success', "Restored version v{$version->version_number} into draft working config.");
     }
@@ -344,7 +360,7 @@ class DesignController extends Controller
         $forkName = $request->input('name', "Fork of {$design->name}");
         $slug = Design::generateSlug($forkName);
 
-        $fork = Design::create([
+        $fork = Design::create(array_merge([
             'user_id' => auth()->id(),
             'parent_design_id' => $design->id,
             'source_design_id' => $design->id,
@@ -355,7 +371,7 @@ class DesignController extends Controller
             'working_config' => $sourceVersion->design_config,
             'schema_version' => $sourceVersion->schema_version,
             'visibility' => 'draft',
-        ]);
+        ], Design::metadataFromConfig($sourceVersion->design_config ?? [])));
 
         $lineageOriginalDesignId = $design->forkRelationship?->original_design_id ?? $design->id;
         $lineageOriginalCreatorId = $design->forkRelationship?->original_creator_id ?? $design->user_id;

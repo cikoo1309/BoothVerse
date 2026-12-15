@@ -26,6 +26,10 @@ class Design extends Model
         'description',
         'working_config',
         'schema_version',
+        'slot_count',
+        'canvas_width',
+        'canvas_height',
+        'orientation',
         'preview_path',
         'visibility',
         'license_id',
@@ -36,6 +40,9 @@ class Design extends Model
 
     protected $casts = [
         'working_config' => 'array',
+        'slot_count' => 'integer',
+        'canvas_width' => 'integer',
+        'canvas_height' => 'integer',
         'usage_count' => 'integer',
         'fork_count' => 'integer',
         'published_at' => 'datetime',
@@ -148,5 +155,35 @@ class Design extends Model
         }
 
         return $slug;
+    }
+
+    public static function metadataFromConfig(array $config): array
+    {
+        $canvas = $config['design']['canvas'] ?? [];
+        $width = is_numeric($canvas['width'] ?? null) ? (int) $canvas['width'] : null;
+        $height = is_numeric($canvas['height'] ?? null) ? (int) $canvas['height'] : null;
+        $orientation = null;
+        if ($width && $height) {
+            $orientation = $width === $height ? 'square' : ($height > $width ? 'portrait' : 'landscape');
+        }
+
+        $slotCount = 0;
+        foreach (($config['design']['elements'] ?? []) as $element) {
+            if (is_array($element) && ($element['type'] ?? null) === 'photo_slot') {
+                $slotCount++;
+            }
+        }
+
+        return [
+            'slot_count' => $slotCount > 0 ? $slotCount : null,
+            'canvas_width' => $width,
+            'canvas_height' => $height,
+            'orientation' => $orientation,
+        ];
+    }
+
+    public function syncMetadataFromConfig(?array $config = null): void
+    {
+        $this->fill(self::metadataFromConfig($config ?? $this->working_config ?? []));
     }
 }

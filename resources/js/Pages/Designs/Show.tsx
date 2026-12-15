@@ -116,6 +116,9 @@ export default function Show({ design, previewConfig, isOwner, isFavorited, canF
               <dl className="space-y-2">
                 <div className="flex justify-between gap-3"><dt className="text-gray-500">Uses</dt><dd>{design.usage_count ?? 0}</dd></div>
                 <div className="flex justify-between gap-3"><dt className="text-gray-500">Forks</dt><dd>{design.fork_count ?? 0}</dd></div>
+                <div className="flex justify-between gap-3"><dt className="text-gray-500">Photo slots</dt><dd>{design.slot_count ?? '—'}</dd></div>
+                <div className="flex justify-between gap-3"><dt className="text-gray-500">Format</dt><dd className="capitalize">{design.orientation ?? '—'}</dd></div>
+                <div className="flex justify-between gap-3"><dt className="text-gray-500">Output</dt><dd>{design.canvas_width && design.canvas_height ? `${design.canvas_width} × ${design.canvas_height}px` : '—'}</dd></div>
                 <div className="flex justify-between gap-3"><dt className="text-gray-500">Schema</dt><dd>{design.schema_version}</dd></div>
                 <div className="flex justify-between gap-3"><dt className="text-gray-500">License</dt><dd className="text-right">{design.license?.name || 'Not set'}</dd></div>
               </dl>

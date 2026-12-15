@@ -8,17 +8,21 @@ export default function DesignsIndex({
     designs,
     licenses,
     tags,
+    slotCountOptions = [],
     filters,
     auth,
 }: PageProps<{
     designs: any;
     licenses: any[];
     tags: any[];
+    slotCountOptions?: number[];
     filters: any;
 }>) {
     const [search, setSearch] = useState(filters.search || '');
     const [selectedTag, setSelectedTag] = useState(filters.tag || '');
     const [selectedLicense, setSelectedLicense] = useState(filters.license || '');
+    const [slotCount, setSlotCount] = useState(filters.slot_count ? String(filters.slot_count) : '');
+    const [orientation, setOrientation] = useState(filters.orientation || '');
     const [sort, setSort] = useState(filters.sort || 'newest');
 
     const applyFilters = (event: FormEvent) => {
@@ -27,6 +31,8 @@ export default function DesignsIndex({
         if (search) params.search = search;
         if (selectedTag) params.tag = selectedTag;
         if (selectedLicense) params.license = selectedLicense;
+        if (slotCount) params.slot_count = slotCount;
+        if (orientation) params.orientation = orientation;
         params.sort = sort;
         router.get(route('designs.index'), params, {
             preserveState: true,
@@ -81,6 +87,22 @@ export default function DesignsIndex({
                                         <select id="design-license" value={selectedLicense} onChange={(e) => setSelectedLicense(e.target.value)} className="w-full px-3 py-2 border rounded-lg text-sm">
                                             <option value="">All Licenses</option>
                                             {licenses.map((license) => (<option key={license.id} value={license.identifier}>{license.name}</option>))}
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label htmlFor="design-slots" className="block text-sm font-medium text-gray-700 mb-1">Photo slots</label>
+                                        <select id="design-slots" value={slotCount} onChange={(e) => setSlotCount(e.target.value)} className="w-full px-3 py-2 border rounded-lg text-sm">
+                                            <option value="">Any slot count</option>
+                                            {slotCountOptions.map((count) => (<option key={count} value={count}>{count} slots</option>))}
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label htmlFor="design-orientation" className="block text-sm font-medium text-gray-700 mb-1">Format</label>
+                                        <select id="design-orientation" value={orientation} onChange={(e) => setOrientation(e.target.value)} className="w-full px-3 py-2 border rounded-lg text-sm">
+                                            <option value="">Any format</option>
+                                            <option value="portrait">Portrait</option>
+                                            <option value="landscape">Landscape</option>
+                                            <option value="square">Square</option>
                                         </select>
                                     </div>
                                     <div>

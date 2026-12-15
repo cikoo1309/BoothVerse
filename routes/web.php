@@ -10,16 +10,27 @@ use App\Http\Controllers\DesignController;
 use App\Http\Controllers\DesignReportController;
 use App\Http\Controllers\ProfileController;
 use App\Models\Design;
-use Illuminate\Foundation\Application;
+use Illuminate\FoundationApplication;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::get('/', function () {
+    $base = Design::published()
+        ->with(['user:id,name,username', 'license', 'latestPublishedVersion:id,design_id,design_config'])
+        ->select(['id','user_id','name','slug','description','license_id','usage_count','fork_count','published_at','updated_at','working_config','latest_published_version_id']);
+
+    $map = fn ($design) => tap($design, function ($d) {
+        $d->setAttribute('preview_config', $d->latestPublishedVersion?->design_config ?? $d->working_config);
+        $d->unsetRelation('latestPublishedVersion');
+        $d->makeHidden(['working_config']);
+    });
+
     return Inertia::render('Welcome', [
         'canLogin' => Route::has('login'),
         'canRegister' => Route::has('register'),
-        'laravelVersion' => Application::VERSION,
-        'phpVersion' => PHP_VERSION,
+        'featuredDesigns' => (clone $base)->orderByDesc('fork_count')->orderByDesc('usage_count')->latest('published_at')->limit(4)->get()->map($map)->values(),
+        'popularDesigns' => (clone $base)->orderByDesc('usage_count')->latest('published_at')->limit(4)->get()->map($map)->values(),
+        'recentDesigns' => (clone $base)->latest('published_at')->limit(4)->get()->map($map)->values(),
     ]);
 });
 
@@ -40,9 +51,50 @@ Route::get('/dashboard', function () {
 Route::get('/designs', [DesignController::class, 'index'])->name('designs.index');
 Route::get('/designs/{design:slug}', [DesignController::class, 'show'])->name('designs.show');
 Route::get('/designs/{design:slug}/use', [DesignController::class, 'use'])->name('capture.show');
+Route::get('/capture/{design:slug}', [DesignController::class, 'use'])->name('capture.setup');
 Route::get('/assets/{asset}', [DesignAssetController::class, 'show'])->name('assets.show');
 Route::post('/designs/{design:slug}/usage', [DesignController::class, 'trackUsage'])->middleware('throttle:60,1')->name('designs.usage');
 Route::get('/creators/{user:username}', [CreatorController::class, 'show'])->name('creators.show');
+
+Route::get('/terms', fn () => Inertia::render('Static/InfoPage', [
+    'title' => 'Terms',
+    'intro' => 'Open Booth is a community platform for creating and using photobooth designs. Use it responsibly and only with rights you hold.',
+    'sections' => [
+        ['heading' => 'Your content', 'body' => ['You keep responsibility for designs and assets you upload. Only publish content you have the right to share.', 'Do not upload unlawful, infringing, or harmful material.']],
+        ['heading' => 'Design licenses', 'body' => ['Published designs include a license selected by the creator. Forking and reuse must follow that license and any asset licenses.', 'Attribution must be preserved when a license or source requires it.']],
+        ['heading' => 'Moderation', 'body' => ['Reports may be reviewed by moderators. Designs that violate policy may be hidden or restricted.', 'Accounts may be suspended for abuse, spam, or rights violations.']],
+    ],
+]))->name('terms');
+
+Route::get('/privacy', fn () => Inertia::render('Static/InfoPage', [
+    'title' => 'Privacy',
+    'intro' => 'Open Booth is designed to keep capture local by default.',
+    'sections' => [
+        ['heading' => 'Camera capture', 'body' => ['Camera access is requested only after you start capture. Photos are processed in your browser and are not uploaded automatically.', 'Downloaded exports are created locally on your device.']],
+        ['heading' => 'Account data', 'body' => ['When you create an account, we store the information you provide such as name, username, email, and profile details.', 'Design drafts, published versions, favorites, reports, and audit/moderation records are stored as needed to operate the service.']],
+        ['heading' => 'Deletion', 'body' => ['You can delete your account from settings. Public attribution and license obligations may need to be preserved for previously published/forked designs; handle this according to the project deployment policy before production use.']],
+    ],
+]))->name('privacy');
+
+Route::get('/licensing', fn () => Inertia::render('Static/InfoPage', [
+    'title' => 'Licensing Guide',
+    'intro' => 'Open Booth separates application code, design configurations, and uploaded assets. Each can have different rights.',
+    'sections' => [
+        ['heading' => 'Design configuration license', 'body' => ['Creators choose a license when publishing a design. The license controls reuse, modification, redistribution, and attribution requirements.', 'Forks keep source attribution and must respect the source license terms.']],
+        ['heading' => 'Assets and fonts', 'body' => ['Uploaded images must be assets you have rights to use and share. Fonts and third-party decorations must have compatible licenses.', 'If rights are unclear, do not publish or redistribute the asset.']],
+        ['heading' => 'Supported licenses', 'body' => ['The platform currently offers verified Creative Commons options in the license registry. Check the official license URL shown on each design for the full legal text.']],
+    ],
+]))->name('licensing');
+
+Route::get('/help', fn () => Inertia::render('Static/InfoPage', [
+    'title' => 'Help',
+    'intro' => 'Quick guidance for the main Open Booth flow: Create, Customize, Publish, Discover, Fork, Capture, Export.',
+    'sections' => [
+        ['heading' => 'Create and publish', 'body' => ['Choose a template in Create Design, edit it in Studio, then save a draft. When ready, publish to create an immutable version snapshot.', 'Publishing requires a license and a valid design configuration.']],
+        ['heading' => 'Capture and export', 'body' => ['Open a published design and click Use This Design. Allow camera access only when prompted, capture each slot, then download PNG or JPEG.', 'If no camera is available, check browser permissions and use a secure context (HTTPS or localhost).']],
+        ['heading' => 'Forking and reports', 'body' => ['Fork creates your own editable copy while keeping attribution to the source. You cannot fork designs whose license does not allow it.', 'Use Report Design for spam, inappropriate content, or rights issues.']],
+    ],
+]))->name('help');
 
 Route::middleware('auth')->group(function () {
     Route::post('/designs', [DesignController::class, 'store'])->name('designs.store');
@@ -86,8 +138,8 @@ Route::middleware('auth')->group(function () {
         }
         return inertia('Studio/Edit', [
             'design' => $design->load(['versions', 'license', 'tags']),
-            'licenses' => \App\Models\License::where('active', true)->get(),
-            'tags' => \App\Models\Tag::orderBy('name')->get(),
+            'licenses' => App\Models\License::where('active', true)->get(),
+            'tags' => App\Models\Tag::orderBy('name')->get(),
         ]);
     })->name('studio.edit');
 
