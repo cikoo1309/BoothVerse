@@ -57,10 +57,10 @@ export default function DeleteUserForm({
                 </h2>
 
                 <p className="mt-1 text-sm text-gray-600">
-                    Once your account is deleted, all of its resources and data
-                    will be permanently deleted. Before deleting your account,
-                    please download any data or information that you wish to
-                    retain.
+                    Once your account is deleted, your login will be removed and
+                    your private drafts will be archived. Published designs and
+                    attribution records may remain to preserve fork/license history.
+                    Download any personal data you need before continuing.
                 </p>
             </header>
 

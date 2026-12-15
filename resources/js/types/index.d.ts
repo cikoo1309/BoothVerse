@@ -1,8 +1,11 @@
 export interface User {
     id: number;
     name: string;
+    username?: string;
     email: string;
     email_verified_at?: string;
+    role?: string;
+    status?: string;
 }
 
 export type PageProps<

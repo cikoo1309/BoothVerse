@@ -1,16 +1,17 @@
 <?php
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminTagController;
 use App\Http\Controllers\AdminTemplateController;
 use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\DesignAssetController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\CreatorController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DesignController;
 use App\Http\Controllers\DesignReportController;
 use App\Http\Controllers\ProfileController;
 use App\Models\Design;
-use Illuminate\FoundationApplication;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -34,18 +35,13 @@ Route::get('/', function () {
     ]);
 });
 
-Route::get('/dashboard', function () {
-    $user = auth()->user();
-    return Inertia::render('Dashboard', [
-        'myDesigns' => $user->designs()->latest()->limit(100)->get(['id','name','slug','visibility','updated_at','published_at','fork_count','usage_count']),
-        'myFavorites' => $user->favorites()
-            ->with('user:id,username,name')
-            ->where('designs.visibility', 'published')
-            ->latest('design_favorites.created_at')
-            ->limit(100)
-            ->get(['designs.id','designs.name','designs.slug','designs.visibility','designs.user_id']),
-    ]);
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard/designs', [DashboardController::class, 'designs'])->name('dashboard.designs');
+    Route::get('/dashboard/forks', [DashboardController::class, 'forks'])->name('dashboard.forks');
+    Route::get('/dashboard/favorites', [DashboardController::class, 'favorites'])->name('dashboard.favorites');
+    Route::get('/dashboard/designs/{design:slug}/versions', [DashboardController::class, 'versions'])->name('dashboard.designs.versions');
+});
 
 // Design routes
 Route::get('/designs', [DesignController::class, 'index'])->name('designs.index');
@@ -72,7 +68,7 @@ Route::get('/privacy', fn () => Inertia::render('Static/InfoPage', [
     'sections' => [
         ['heading' => 'Camera capture', 'body' => ['Camera access is requested only after you start capture. Photos are processed in your browser and are not uploaded automatically.', 'Downloaded exports are created locally on your device.']],
         ['heading' => 'Account data', 'body' => ['When you create an account, we store the information you provide such as name, username, email, and profile details.', 'Design drafts, published versions, favorites, reports, and audit/moderation records are stored as needed to operate the service.']],
-        ['heading' => 'Deletion', 'body' => ['You can delete your account from settings. Public attribution and license obligations may need to be preserved for previously published/forked designs; handle this according to the project deployment policy before production use.']],
+        ['heading' => 'Deletion', 'body' => ['You can delete your account from settings. Your login and personal profile details are removed, and private drafts are archived so they are not publicly visible.', 'Published designs, version snapshots, and fork attribution are retained under an anonymized creator record to honor license obligations.']],
     ],
 ]))->name('privacy');
 
@@ -97,6 +93,7 @@ Route::get('/help', fn () => Inertia::render('Static/InfoPage', [
 ]))->name('help');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/admin', [AdminController::class, 'index'])->name('admin.index');
     Route::post('/designs', [DesignController::class, 'store'])->name('designs.store');
     Route::put('/designs/{design:slug}', [DesignController::class, 'update'])->name('designs.update');
     Route::post('/designs/{design:slug}/publish', [DesignController::class, 'publish'])->name('designs.publish');
@@ -143,6 +140,9 @@ Route::middleware('auth')->group(function () {
         ]);
     })->name('studio.edit');
 
+    Route::get('/settings/account', [ProfileController::class, 'editAccount'])->name('settings.account');
+    Route::get('/settings/profile', [ProfileController::class, 'editProfile'])->name('settings.profile');
+    Route::get('/settings/security', [ProfileController::class, 'editSecurity'])->name('settings.security');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');

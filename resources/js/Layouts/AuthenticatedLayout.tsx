@@ -27,12 +27,11 @@ export default function Authenticated({
                             </div>
 
                             <div className="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                                <NavLink
-                                    href={route('dashboard')}
-                                    active={route().current('dashboard')}
-                                >
-                                    Dashboard
-                                </NavLink>
+                                <NavLink href={route('dashboard')} active={route().current('dashboard')}>Dashboard</NavLink>
+                                <NavLink href={route('dashboard.designs')} active={route().current('dashboard.designs')}>My Designs</NavLink>
+                                <NavLink href={route('dashboard.forks')} active={route().current('dashboard.forks')}>Forks</NavLink>
+                                <NavLink href={route('dashboard.favorites')} active={route().current('dashboard.favorites')}>Favorites</NavLink>
+                                {(user.role === 'admin' || user.role === 'moderator') && <NavLink href={route('admin.index')} active={route().current('admin.*')}>Admin</NavLink>}
                             </div>
                         </div>
 
@@ -131,12 +130,10 @@ export default function Authenticated({
                     }
                 >
                     <div className="space-y-1 pb-3 pt-2">
-                        <ResponsiveNavLink
-                            href={route('dashboard')}
-                            active={route().current('dashboard')}
-                        >
-                            Dashboard
-                        </ResponsiveNavLink>
+                        <ResponsiveNavLink href={route('dashboard')} active={route().current('dashboard')}>Dashboard</ResponsiveNavLink>
+                        <ResponsiveNavLink href={route('dashboard.designs')} active={route().current('dashboard.designs')}>My Designs</ResponsiveNavLink>
+                        <ResponsiveNavLink href={route('dashboard.forks')} active={route().current('dashboard.forks')}>Forks</ResponsiveNavLink>
+                        <ResponsiveNavLink href={route('dashboard.favorites')} active={route().current('dashboard.favorites')}>Favorites</ResponsiveNavLink>
                     </div>
 
                     <div className="border-t border-gray-200 pb-1 pt-4">
@@ -150,16 +147,12 @@ export default function Authenticated({
                         </div>
 
                         <div className="mt-3 space-y-1">
-                            <ResponsiveNavLink href={route('profile.edit')}>
-                                Profile
-                            </ResponsiveNavLink>
-                            <ResponsiveNavLink
-                                method="post"
-                                href={route('logout')}
-                                as="button"
-                            >
-                                Log Out
-                            </ResponsiveNavLink>
+                            <ResponsiveNavLink href={route('dashboard.designs')}>My Designs</ResponsiveNavLink>
+                            <ResponsiveNavLink href={route('dashboard.forks')}>My Forks</ResponsiveNavLink>
+                            <ResponsiveNavLink href={route('dashboard.favorites')}>My Favorites</ResponsiveNavLink>
+                            <ResponsiveNavLink href={route('settings.profile')}>Settings</ResponsiveNavLink>
+                            {(user.role === 'admin' || user.role === 'moderator') && <ResponsiveNavLink href={route('admin.index')}>Admin</ResponsiveNavLink>}
+                            <ResponsiveNavLink method="post" href={route('logout')} as="button">Log Out</ResponsiveNavLink>
                         </div>
                     </div>
                 </div>

@@ -7,6 +7,7 @@ use App\Models\DesignReport;
 use App\Models\License;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class DesignModerationTest extends TestCase
@@ -99,5 +100,25 @@ class DesignModerationTest extends TestCase
         ]);
 
         $response->assertForbidden();
+    }
+
+    public function test_only_moderators_can_view_admin_overview(): void
+    {
+        $user = User::factory()->create();
+        $moderator = User::factory()->create(['role' => 'moderator']);
+
+        $this->actingAs($user)
+            ->get(route('admin.index'))
+            ->assertForbidden();
+
+        $this->actingAs($moderator)
+            ->get(route('admin.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Admin/Overview')
+                ->has('stats.users')
+                ->has('recentReports')
+                ->has('recentAuditLogs')
+            );
     }
 }

@@ -8,6 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -21,6 +22,34 @@ class ProfileController extends Controller
         return Inertia::render('Profile/Edit', [
             'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
             'status' => session('status'),
+            'section' => 'profile',
+        ]);
+    }
+
+    public function editAccount(Request $request): Response
+    {
+        return Inertia::render('Profile/Edit', [
+            'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
+            'status' => session('status'),
+            'section' => 'account',
+        ]);
+    }
+
+    public function editProfile(Request $request): Response
+    {
+        return Inertia::render('Profile/Edit', [
+            'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
+            'status' => session('status'),
+            'section' => 'profile',
+        ]);
+    }
+
+    public function editSecurity(Request $request): Response
+    {
+        return Inertia::render('Profile/Edit', [
+            'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
+            'status' => session('status'),
+            'section' => 'security',
         ]);
     }
 
@@ -37,7 +66,7 @@ class ProfileController extends Controller
 
         $request->user()->save();
 
-        return Redirect::route('profile.edit');
+        return Redirect::route('profile.edit')->with('status', 'profile-updated');
     }
 
     /**
@@ -53,7 +82,18 @@ class ProfileController extends Controller
 
         Auth::logout();
 
-        $user->delete();
+        $user->designs()->where('visibility', 'draft')->update(['visibility' => 'archived']);
+        $user->forceFill([
+            'name' => 'Deleted User',
+            'username' => 'deleted-user-' . $user->id . '-' . Str::random(6),
+            'email' => 'deleted+' . $user->id . '@example.invalid',
+            'email_verified_at' => null,
+            'bio' => null,
+            'profile_image_path' => null,
+            'status' => 'deleted',
+            'password' => bcrypt(Str::random(40)),
+            'remember_token' => null,
+        ])->save();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

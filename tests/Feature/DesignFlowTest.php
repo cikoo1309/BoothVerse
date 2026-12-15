@@ -6,6 +6,7 @@ use App\Models\Design;
 use App\Models\License;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class DesignFlowTest extends TestCase
@@ -132,5 +133,95 @@ class DesignFlowTest extends TestCase
         $design->refresh();
         $this->assertSame('V1', $design->working_config['design']['name']);
         $this->assertSame('published', $design->visibility);
+    }
+
+    public function test_dashboard_subpages_render_owned_designs_forks_and_favorites(): void
+    {
+        $this->seedLicenses();
+        $owner = User::factory()->create();
+        $user = User::factory()->create();
+        $license = License::first();
+
+        $source = Design::create([
+            'user_id' => $owner->id,
+            'name' => 'Source',
+            'slug' => 'source',
+            'working_config' => $this->config('Source'),
+            'schema_version' => '1.0',
+            'visibility' => 'draft',
+        ]);
+        $this->actingAs($owner)->post(route('designs.publish', $source), ['license_id' => $license->id]);
+        $source->refresh();
+
+        $fork = Design::create([
+            'user_id' => $user->id,
+            'name' => 'My Fork',
+            'slug' => 'my-fork',
+            'working_config' => $this->config('My Fork'),
+            'schema_version' => '1.0',
+            'visibility' => 'draft',
+            'parent_design_id' => $source->id,
+            'source_design_id' => $source->id,
+        ]);
+        $user->favorites()->attach($source->id);
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Dashboard')
+                ->where('stats.designs', 1)
+                ->where('stats.forks', 1)
+                ->where('stats.favorites', 1)
+                ->has('myDesigns', 1)
+                ->has('myFavorites', 1)
+            );
+
+        $this->get(route('dashboard.designs'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('Dashboard/Designs')->has('designs', 1));
+
+        $this->get(route('dashboard.forks'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Dashboard/Forks')
+                ->has('forks', 1)
+                ->where('forks.0.source.slug', 'source')
+            );
+
+        $this->get(route('dashboard.favorites'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('Dashboard/Favorites')->has('favorites', 1));
+
+        $this->assertNotNull($fork);
+    }
+
+    public function test_owner_can_view_version_history_and_other_user_cannot(): void
+    {
+        $this->seedLicenses();
+        $owner = User::factory()->create();
+        $other = User::factory()->create();
+        $design = Design::create([
+            'user_id' => $owner->id,
+            'name' => 'Versioned',
+            'slug' => 'versioned',
+            'working_config' => $this->config('Versioned'),
+            'schema_version' => '1.0',
+            'visibility' => 'draft',
+        ]);
+        $this->actingAs($owner)->post(route('designs.publish', $design), ['license_id' => License::first()->id]);
+
+        $this->actingAs($owner)
+            ->get(route('dashboard.designs.versions', $design->fresh()))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Dashboard/Versions')
+                ->where('design.slug', 'versioned')
+                ->has('versions', 1)
+            );
+
+        $this->actingAs($other)
+            ->get(route('dashboard.designs.versions', $design->fresh()))
+            ->assertForbidden();
     }
 }
