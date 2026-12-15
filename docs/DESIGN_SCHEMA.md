@@ -206,6 +206,7 @@ Frontend validation: Hanya untuk UX, backend adalah otoritatif.
 - Published version lama tetap dapat dirender.
 - Test untuk setiap migration schema.
 - Jika versi tidak didukung, hentikan proses dengan pesan yang dapat dipahami.
+- Status MVP: hanya `1.0` yang diterima `DesignSchemaValidator`; belum ada migrator antarversi, sehingga versi baru harus ditambah bersama migrator eksplisit dan fixture test.
 
 ## Backend Validation Implementation
 

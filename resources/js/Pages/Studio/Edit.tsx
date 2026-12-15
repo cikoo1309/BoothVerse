@@ -39,6 +39,7 @@ export default function Edit({ design, licenses, tags }: Props) {
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const [zoom, setZoom] = useState(0.35);
     const [showSafeMargin, setShowSafeMargin] = useState(true);
+    const [snapEnabled, setSnapEnabled] = useState(true);
     const [panMode, setPanMode] = useState(false);
     const [spaceDown, setSpaceDown] = useState(false);
     const [mobilePanel, setMobilePanel] = useState<'none' | 'design' | 'inspector'>('none');
@@ -512,6 +513,10 @@ export default function Edit({ design, licenses, tags }: Props) {
                                 <input type="checkbox" checked={showSafeMargin} onChange={(e) => setShowSafeMargin(e.target.checked)} />
                                 Show safe margin
                             </label>
+                            <label className="flex items-center gap-2 text-xs text-gray-600">
+                                <input type="checkbox" checked={snapEnabled} onChange={(e) => setSnapEnabled(e.target.checked)} />
+                                Snap to grid &amp; guides
+                            </label>
                         </section>
 
                         <section className="space-y-2">
@@ -590,6 +595,7 @@ export default function Edit({ design, licenses, tags }: Props) {
                         onLiveConfig={liveUpdate}
                         showSafeMargin={showSafeMargin}
                         panActive={panActive}
+                        snapEnabled={snapEnabled}
                     />
                     <div className="mx-auto mt-4 flex max-w-xl items-center justify-center gap-2 text-xs text-gray-600">
                         <button type="button" onClick={() => apply(bringToFront(configRef.current, selectedId || ''))} disabled={!selectedId} className="rounded border bg-white px-2 py-1 disabled:opacity-40">Front</button>
@@ -613,7 +619,7 @@ export default function Edit({ design, licenses, tags }: Props) {
                                     <div className="flex justify-between"><dt className="text-gray-500">Elements</dt><dd>{elements.length}</dd></div>
                                 </dl>
                                 <div className="rounded border bg-gray-50 p-3 text-xs text-gray-600">
-                                    Select an element on the canvas or in the layers list to edit its properties. Drag to move, use corner handles to resize. Changes autosave as a draft; publishing creates an immutable version.
+                                    Select an element on the canvas or in the layers list to edit its properties. Drag to move, use corner handles to resize. Pink guides show canvas/element alignment when snapping is enabled. Changes autosave as a draft; publishing creates an immutable version.
                                 </div>
                             </div>
                         )}

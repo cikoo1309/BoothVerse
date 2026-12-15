@@ -35,7 +35,9 @@ The database seeder creates license records, the five official design templates,
 ## Common Commands
 
 ```bash
-php artisan test --compact     # backend test suite
+composer test                  # backend test suite
+php artisan test --compact     # backend test suite (ringkas)
+npm run typecheck              # TypeScript check tanpa build
 npm run build                  # type-check + production assets
 npm run dev                    # Vite dev server
 php artisan migrate            # apply migrations
@@ -57,7 +59,7 @@ php artisan migrate:fresh --seed
 
 ## Design Studio
 
-The studio is a three-panel editor with drag/resize, layer ordering, undo/redo, autosave, and publishing. Press and hold `Space` (or toggle **Pan**) to scroll the canvas when zoomed in. On small screens, use the **Design** and **Edit** buttons to switch panels.
+The studio is a three-panel editor with drag/resize, snap-to-grid and alignment guides, layer ordering, undo/redo, autosave, and publishing. Pink guides appear when an element aligns to the canvas or another element; disable them with **Snap to grid & guides**. Press and hold `Space` (or toggle **Pan**) to scroll the canvas when zoomed in. On small screens, use the **Design** and **Edit** buttons to switch panels.
 
 Uploaded images (PNG, JPEG, or WebP, up to 5 MB) are stored privately and served through `/assets/{id}`. Access is limited to the owner for drafts and opened up when the design is published. Forking a published design copies its assets so the fork can be edited independently. Only upload images you have the rights to use; remote image URLs are not accepted.
 
@@ -84,12 +86,19 @@ Uploaded images (PNG, JPEG, or WebP, up to 5 MB) are stored privately and served
 
 Product and technical documentation lives in `docs/`:
 
+- `docs/REPOSITORY_AUDIT.md` — initial repository audit
 - `docs/IMPLEMENTATION_PLAN.md` — phased plan and current status
 - `docs/ARCHITECTURE.md` — system architecture
+- `docs/DATA_DICTIONARY.md` — important fields and invariants
+- `docs/ERD.md` — data model
 - `docs/DESIGN_SCHEMA.md` — design config schema
+- `docs/RENDERING.md` — preview/export rules
+- `docs/CAPTURE_FLOW.md` — camera state machine and browser checklist
+- `docs/LICENSES_AND_ATTRIBUTION.md` — license registry and fork attribution
 - `docs/DECISIONS.md` — architecture decision records
 - `docs/ROUTES_AND_ACCESS.md` — route and authorization map
-- `docs/ERD.md` — data model
+- `docs/TESTING.md` — commands and manual verification
+- `docs/DEPLOYMENT.md` — environment, migration, and release steps
 
 The canonical renderer is Canvas 2D: `resources/js/lib/design/render.ts`. Preview surfaces (catalog, studio, capture) and export all use it so what you see is what you download.
 

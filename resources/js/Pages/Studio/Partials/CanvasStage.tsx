@@ -1,7 +1,7 @@
-import { PointerEvent as ReactPointerEvent } from 'react';
+import { PointerEvent as ReactPointerEvent, useState } from 'react';
 import DesignCanvas from '@/Components/design/DesignCanvas';
 import { getCanvasInfo, getElements } from '@/lib/design/render';
-import { updateElement } from '@/lib/design/editor';
+import { snapMove, snapResize, updateElement, type SnapGuides } from '@/lib/design/editor';
 
 type Props = {
     config: any;
@@ -12,6 +12,7 @@ type Props = {
     onLiveConfig: (config: any) => void;
     showSafeMargin: boolean;
     panActive?: boolean;
+    snapEnabled?: boolean;
 };
 
 const MIN_SIZE = 20;
@@ -41,7 +42,9 @@ export default function CanvasStage({
     onLiveConfig,
     showSafeMargin,
     panActive = false,
+    snapEnabled = true,
 }: Props) {
+    const [guides, setGuides] = useState<SnapGuides>({ vertical: [], horizontal: [] });
     const { width: canvasW, height: canvasH } = getCanvasInfo(config);
     const elements = getElements(config);
     const displayW = canvasW * zoom;
@@ -66,11 +69,18 @@ export default function CanvasStage({
         const move = (e: PointerEvent) => {
             const dx = (e.clientX - startClientX) / zoom;
             const dy = (e.clientY - startClientY) / zoom;
-            const x = clamp(Math.round(originX + dx), 0, Math.max(0, canvasW - w));
-            const y = clamp(Math.round(originY + dy), 0, Math.max(0, canvasH - h));
-            onLiveConfig(updateElement(startConfig, el.id, { x, y }));
+            const desired = {
+                x: clamp(Math.round(originX + dx), 0, Math.max(0, canvasW - w)),
+                y: clamp(Math.round(originY + dy), 0, Math.max(0, canvasH - h)),
+            };
+            const snapped = snapEnabled
+                ? snapMove(startConfig, el.id, desired, { width: w, height: h }, { width: canvasW, height: canvasH }, zoom)
+                : { ...desired, guides: { vertical: [], horizontal: [] } };
+            setGuides(snapped.guides);
+            onLiveConfig(updateElement(startConfig, el.id, { x: snapped.x, y: snapped.y }));
         };
         const up = () => {
+            setGuides({ vertical: [], horizontal: [] });
             window.removeEventListener('pointermove', move);
             window.removeEventListener('pointerup', up);
         };
@@ -105,16 +115,30 @@ export default function CanvasStage({
             if (dir.includes('n')) top = clamp(startTop + dy, 0, startBottom - MIN_SIZE);
             if (dir.includes('s')) bottom = clamp(startBottom + dy, startTop + MIN_SIZE, canvasH);
 
+            const resized = snapEnabled
+                ? snapResize(
+                    startConfig,
+                    el.id,
+                    { left, top, right, bottom },
+                    dir,
+                    { width: canvasW, height: canvasH },
+                    zoom,
+                    MIN_SIZE,
+                )
+                : { bounds: { left, top, right, bottom }, guides: { vertical: [], horizontal: [] } };
+            setGuides(resized.guides);
+            const next = resized.bounds;
             onLiveConfig(
                 updateElement(startConfig, el.id, {
-                    x: Math.round(left),
-                    y: Math.round(top),
-                    width: Math.round(right - left),
-                    height: Math.round(bottom - top),
+                    x: Math.round(next.left),
+                    y: Math.round(next.top),
+                    width: Math.round(next.right - next.left),
+                    height: Math.round(next.bottom - next.top),
                 }),
             );
         };
         const up = () => {
+            setGuides({ vertical: [], horizontal: [] });
             window.removeEventListener('pointermove', move);
             window.removeEventListener('pointerup', up);
         };
@@ -206,6 +230,23 @@ export default function CanvasStage({
                     ))}
                 </div>
             )}
+
+            {guides.vertical.map((x, index) => (
+                <div
+                    key={`v-${index}-${x}`}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute bottom-0 top-0 z-10 w-px bg-fuchsia-500/70"
+                    style={{ left: x * zoom }}
+                />
+            ))}
+            {guides.horizontal.map((y, index) => (
+                <div
+                    key={`h-${index}-${y}`}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-0 right-0 z-10 h-px bg-fuchsia-500/70"
+                    style={{ top: y * zoom }}
+                />
+            ))}
         </div>
     );
 }

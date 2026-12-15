@@ -25,8 +25,8 @@ Gate 0: Passed. Melanjutkan ke Fase 1.
 | docs/ERD.md | Completed |
 | docs/DESIGN_SCHEMA.md | Completed |
 | docs/ROUTES_AND_ACCESS.md | Completed |
-| docs/IMPLEMENTATION_PLAN.md (this file) | In progress |
-| docs/DECISIONS.md | Pending |
+| docs/IMPLEMENTATION_PLAN.md (this file) | Completed |
+| docs/DECISIONS.md | Completed |
 
 Gate 1: Periksa konsistensi schema, database, renderer, dan alur pengguna sebelum coding fitur utama.
 ## Fase 2 — Foundation
@@ -86,6 +86,7 @@ Gate 4: Kelima template lolos workflow di atas.
 | F5-8 | Reopen draft without data loss | Completed |
 | F5-9 | Validation boundary | Completed (shared DesignSchemaValidator) |
 | F5-10 | Mobile interaction baseline | Completed (panel toggles on small screens) |
+| F5-11 | Alignment/snap dasar | Completed (grid + canvas/element guides; toggle di panel Design) |
 
 Gate 5: Pengguna dapat membuat dan menyimpan desain tanpa data hilang.
 
@@ -104,7 +105,7 @@ Gate 5: Pengguna dapat membuat dan menyimpan desain tanpa data hilang.
 | F6-9 | PNG/JPEG download | Completed |
 | F6-10 | Cleanup media resources | Completed |
 
-Gate 6: Uji camera mock dan manual test di browser/perangkat nyata.
+Gate 6: Implementasi selesai; uji manual browser/perangkat nyata masih tersisa (lihat `docs/CAPTURE_FLOW.md` dan `docs/TESTING.md`).
 
 ## Fase 7 — Community Ecosystem
 
@@ -146,10 +147,11 @@ Gate 8: Role dan policy diuji untuk memastikan pengguna tidak dapat mengakses ti
 | F9-3 | Responsive review | Completed (initial; catalog, capture, studio, admin tables, detail header) |
 | F9-4 | Accessibility review | Completed (initial; labels, roles, live regions, pagination nav, icons aria-hidden) |
 | F9-5 | Performance review | Completed (initial; composite indexes incl. created/updated, Inertia filter navigation, bounded dashboard) |
-| F9-6 | Full test suite | Completed (65 tests / 274 assertions) |
+| F9-6 | Full test suite | Completed (72 tests / 465 assertions; akan diperbarui tiap run) |
 | F9-7 | Error/empty/loading states | Completed (Inertia progress, empty states, error page) |
-| F9-8 | Documentation | Completed (README + docs updated) |
-| F9-9 | Environment configuration and deployment instructions | Completed (README setup + deploy notes) |
+| F9-8 | Documentation | Completed (Section 28 deliverables tersedia; lihat README) |
+| F9-9 | Environment configuration and deployment instructions | Completed (`docs/DEPLOYMENT.md` + README setup) |
+| F9-10 | Database backup/migration plan | Completed (`docs/DEPLOYMENT.md`) |
 
 Gate 9: Jangan menyatakan MVP selesai jika acceptance criteria belum terpenuhi atau ada blocker kritis.
 
@@ -178,15 +180,59 @@ Gate 9: Jangan menyatakan MVP selesai jika acceptance criteria belum terpenuhi a
 | Pagination & table overflow | Completed | Shared `Pagination` component on catalog/creator/admin; admin tables scroll horizontally |
 | Setup/deploy docs | Completed | `README.md` covers setup, commands, privacy, deployment |
 | Security pass | Completed (initial) | Gate audit; `SecurityHeaders` middleware; existing usage/report throttles |
-| Build & test gate | Completed | `npm run build`, `php artisan test` => 65 passed |
+| Build & test gate | Completed | `npm run build`, `composer test` => 72 passed / 465 assertions (run terakhir) |
 
 Known follow-ups:
 - Full browser E2E run remains (no automated browser harness yet).
+- `./vendor/bin/pint --test` currently fails on pre-existing repo-wide style drift; not configured as a release gate.
 - Only managed uploaded assets are supported; remote image URLs are intentionally rejected (CORS/export safety).
+
+## Fase 11 — Alignment dengan openbooth.md (current pass)
+
+| Task ID | Tujuan | Status | Bukti / Catatan |
+|---------|--------|--------|-----------------|
+| F11-1 | Lengkapi deliverable Section 28 | Completed | `DATA_DICTIONARY.md`, `RENDERING.md`, `CAPTURE_FLOW.md`, `LICENSES_AND_ATTRIBUTION.md`, `TESTING.md`, `DEPLOYMENT.md` |
+| F11-2 | Sinkronkan route matrix dengan route aktual | Completed | `docs/ROUTES_AND_ACCESS.md`; `/settings/*` kini `auth, verified` |
+| F11-3 | Alignment/snap dasar Studio | Completed | `resources/js/lib/design/editor.ts`, `resources/js/Pages/Studio/Partials/CanvasStage.tsx`, toggle di `Studio/Edit.tsx`; diverifikasi `npm run typecheck` |
+| F11-4 | Command test/typecheck resmi | Completed | `composer test`, `npm run typecheck`; dijelaskan di `docs/TESTING.md` |
+| F11-5 | Dashboard/settings/admin sitemap | Completed | Lihat fase 8 + test `DashboardSubpages`, `SettingsPages`, `AdminOverview` |
+| F11-6 | Browser E2E kamera/export | Pending | Tidak ada harness Playwright/Cypress; checklist manual tersedia |
+| F11-7 | PHP formatter gate | Pending | `./vendor/bin/pint --test` gagal pada style drift repo-wide yang sudah ada; tidak dijadikan gate rilis, dicatat di `docs/TESTING.md` |
+
+Gate 11: Implementasi dan dokumentasi selaras dengan Section 26–28, kecuali verifikasi browser nyata dan formatter repo-wide yang masih menjadi catatan follow-up.
 
 ## Definition of Done — MVP
 
-Lihat Section 27. MVP hanya dinyatakan selesai jika semua kriteria kritis terpenuhi dan diuji.
+Status: **belum selesai** karena verifikasi kamera/export pada browser/perangkat nyata belum dibuktikan. Lihat Section 27 dari `openbooth.md`.
+
+- [x] Repository telah diaudit dan arsitektur didokumentasikan.
+- [x] Sitemap dan access matrix tersedia.
+- [x] Database migrations dan relasi inti berjalan.
+- [x] Design schema memiliki versi dan backend validation.
+- [x] Renderer menampilkan konfigurasi secara konsisten.
+- [x] Lima template resmi valid dan dapat diedit.
+- [x] Design Studio memiliki interaksi inti yang berfungsi.
+- [x] Pengguna dapat menyimpan dan membuka kembali draft.
+- [x] Pengguna dapat membuat desain baru dari template.
+- [x] Pengguna dapat mem-publish desain.
+- [x] Katalog publik menampilkan desain yang benar.
+- [x] Search/filter/sort/pagination bekerja.
+- [x] User lain dapat mem-fork desain dengan atribusi dan aturan lisensi yang benar.
+- [x] Version history menyimpan snapshot yang dapat dirender.
+- [ ] Capture menggunakan kamera browser sungguhan — kode ada, verifikasi browser nyata tersisa.
+- [ ] Capture memiliki countdown, review, dan retake — kode ada, verifikasi browser nyata tersisa.
+- [ ] Foto mengisi slot yang benar — kode ada, verifikasi browser nyata tersisa.
+- [ ] Export PNG dan JPEG menghasilkan file yang valid — kode ada, verifikasi file nyata tersisa.
+- [x] Foto kamera tidak diunggah secara otomatis.
+- [x] Authentication, authorization, dan moderation dasar bekerja.
+- [x] Aplikasi dapat digunakan pada desktop dan mobile untuk alur yang ditetapkan (baseline responsif).
+- [x] Error/empty/loading states tersedia pada alur utama.
+- [x] Security, privacy, dan upload validation dasar telah diuji.
+- [x] Core tests lulus.
+- [x] Dokumentasi setup dan deployment tersedia.
+- [x] Tidak ada fitur yang diklaim selesai tanpa bukti pengujian dari test/build yang dijalankan.
+
+Blokir MVP: checklist manual pada `docs/CAPTURE_FLOW.md` dan `docs/TESTING.md` harus dijalankan pada browser/perangkat nyata. Jika gagal, perbaiki sebelum menyatakan MVP selesai.
 
 ## Asumsi dan Keputusan Teknis
 

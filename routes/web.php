@@ -41,6 +41,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard/forks', [DashboardController::class, 'forks'])->name('dashboard.forks');
     Route::get('/dashboard/favorites', [DashboardController::class, 'favorites'])->name('dashboard.favorites');
     Route::get('/dashboard/designs/{design:slug}/versions', [DashboardController::class, 'versions'])->name('dashboard.designs.versions');
+    Route::get('/settings/account', [ProfileController::class, 'editAccount'])->name('settings.account');
+    Route::get('/settings/profile', [ProfileController::class, 'editProfile'])->name('settings.profile');
+    Route::get('/settings/security', [ProfileController::class, 'editSecurity'])->name('settings.security');
 });
 
 // Design routes
@@ -140,9 +143,6 @@ Route::middleware('auth')->group(function () {
         ]);
     })->name('studio.edit');
 
-    Route::get('/settings/account', [ProfileController::class, 'editAccount'])->name('settings.account');
-    Route::get('/settings/profile', [ProfileController::class, 'editProfile'])->name('settings.profile');
-    Route::get('/settings/security', [ProfileController::class, 'editSecurity'])->name('settings.security');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
