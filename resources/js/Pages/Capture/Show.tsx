@@ -50,14 +50,16 @@ export default function CaptureShow({ design, config }: Props) {
     const allFilled = slots.length > 0 && slots.every((_: any, index: number) => Boolean(shots[index]));
     const filledCount = shots.filter(Boolean).length;
 
-    const stopStream = () => {
+    const stopStream = (nextPhase?: Phase) => {
         if (timerRef.current) {
             window.clearInterval(timerRef.current);
             timerRef.current = null;
         }
+        setCountdown(null);
         streamRef.current?.getTracks().forEach((track) => track.stop());
         streamRef.current = null;
         if (videoRef.current) videoRef.current.srcObject = null;
+        if (nextPhase) setPhase(nextPhase);
     };
 
     useEffect(() => () => stopStream(), []);
@@ -207,10 +209,15 @@ export default function CaptureShow({ design, config }: Props) {
     };
 
     const resetSession = () => {
+        if (timerRef.current) {
+            window.clearInterval(timerRef.current);
+            timerRef.current = null;
+        }
+        setCountdown(null);
         setShots([]);
         setActiveSlot(0);
-        setPhase(streamRef.current ? 'preview' : 'ready');
         setExportError(null);
+        setPhase(streamRef.current ? 'preview' : 'ready');
     };
 
     const download = async (format: 'png' | 'jpeg') => {
@@ -334,7 +341,7 @@ export default function CaptureShow({ design, config }: Props) {
                                         </select>
                                     </label>
                                 )}
-                                <button onClick={stopStream} className="rounded border px-3 py-2 text-sm">Stop camera</button>
+                                <button onClick={() => stopStream('ready')} className="rounded border px-3 py-2 text-sm">Stop camera</button>
                             </div>
                         )}
 
