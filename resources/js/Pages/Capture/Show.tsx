@@ -160,10 +160,11 @@ export default function CaptureShow({ design, config }: Props) {
         setShots((prev) => {
             const next = [...prev];
             next[target] = dataUrl;
+            const nextEmpty = slots.findIndex((_: any, index: number) => !next[index]);
+            setActiveSlot(nextEmpty >= 0 ? nextEmpty : Math.min(target, Math.max(slots.length - 1, 0)));
             return next;
         });
-        const nextEmpty = slots.findIndex((_: any, index: number) => !shots[index] && index !== target);
-        setActiveSlot(nextEmpty >= 0 ? nextEmpty : Math.min(target + 1, Math.max(slots.length - 1, 0)));
+        setPhase('review');
     };
 
     const capture = () => {
@@ -350,10 +351,11 @@ export default function CaptureShow({ design, config }: Props) {
                                 {slots.map((slot: any, i: number) => (
                                     <button
                                         key={slot.id}
-                                        onClick={() => { setActiveSlot(i); setPhase('preview'); }}
+                                        onClick={() => { if (countdown !== null) return; setActiveSlot(i); setPhase('preview'); }}
+                                        disabled={countdown !== null}
                                         aria-pressed={activeSlot === i}
                                         aria-label={`Select slot ${i + 1}${shots[i] ? ' (captured)' : ''}`}
-                                        className={`rounded border px-3 py-1.5 text-sm ${activeSlot === i ? 'bg-gray-900 text-white' : 'bg-white'}`}
+                                        className={`rounded border px-3 py-1.5 text-sm disabled:opacity-50 ${activeSlot === i ? 'bg-gray-900 text-white' : 'bg-white'}`}
                                     >
                                         Slot {i + 1} {shots[i] ? '✓' : ''}
                                     </button>
@@ -362,7 +364,7 @@ export default function CaptureShow({ design, config }: Props) {
                         )}
 
                         {slots.map((slot: any, i: number) => (shots[i] ? (
-                            <button key={`retake-${slot.id}`} onClick={() => retake(i)} className="mt-2 mr-3 text-xs text-blue-600 hover:underline">Retake slot {i + 1}</button>
+                            <button key={`retake-${slot.id}`} onClick={() => retake(i)} disabled={countdown !== null} className="mt-2 mr-3 text-xs text-blue-600 hover:underline disabled:opacity-50">Retake slot {i + 1}</button>
                         ) : null))}
                     </div>
 
