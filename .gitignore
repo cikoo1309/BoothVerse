@@ -46,5 +46,11 @@ Thumbs.db
 
 # Testing
 .phpunit.result.cache
+/test-results
+/playwright-report
+storage/app/e2e.sqlite
+storage/app/e2e.sqlite-journal
+storage/app/e2e.sqlite-shm
+storage/app/e2e.sqlite-wal
 
 openbooth.md

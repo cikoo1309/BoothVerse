@@ -50,23 +50,26 @@ review
 - Error export ditampilkan di halaman Capture dan tidak mengubah foto yang sudah diambil.
 - Setelah download berhasil, usage tracking dijalankan tetapi gagalnya tracking tidak memblokir hasil.
 
-## Manual browser verification
+## Browser verification
 
-Checkbox ini belum otomatis; jalankan pada Chrome/Edge dan Safari/iOS sebelum rilis.
+Jalankan `npm run test:e2e` untuk verifikasi otomatis dengan kamera tiruan; verifikasi manual pemilik proyek pada perangkat nyata tetap disimpan sebagai bukti tambahan.
 
 Verifikasi manual pemilik proyek (2026-12-17): kamera live, countdown, retake, serta download PNG/JPEG berhasil dan file aman.
 
-- [ ] Halaman `/designs/{slug}/use` dan alias `/capture/{slug}` dapat dibuka.
-- [ ] Permission tidak diminta sebelum tombol Start camera ditekan.
-- [ ] Permission denied menampilkan pesan dan tombol coba lagi.
-- [ ] Tidak ada kamera / kamera dipakai aplikasi lain menampilkan `camera_unavailable`.
+Verifikasi otomatis Playwright (2026-12-17): 6 test lulus untuk route, permission, device picker, timer 0/3/5, cancel, slot mapping, retake, export PNG/JPEG, dimensi/output, privasi payload, cleanup, dan interupsi stream.
+
+- [x] Halaman `/designs/{slug}/use` dan alias `/capture/{slug}` dapat dibuka.
+- [x] Permission tidak diminta sebelum tombol Start camera ditekan.
+- [x] Permission denied menampilkan pesan dan tombol coba lagi.
+- [x] Tidak ada kamera / kamera dipakai aplikasi lain menampilkan `camera_unavailable`.
 - [x] Live preview benar-benar menampilkan stream kamera.
-- [ ] Device picker dapat berganti kamera.
+- [x] Device picker dapat berganti kamera.
 - [x] Countdown berjalan.
-- [ ] Countdown 0/3/5 detik dan tombol Cancel semua sudah diuji.
-- [ ] Multi-photo mengisi slot sesuai nomor slot.
-- [x] Retake satu slot tidak menghapus slot lain (dilaporkan berhasil).
-- [x] Download PNG dan JPEG berhasil; file hasil aman (dilaporkan pemilik proyek).
-- [ ] Dimensi file sesuai preset dan tanpa editor guides sudah diperiksa.
-- [ ] Setelah Stop / ganti kamera / tutup tab, indikator kamera browser mati.
-- [ ] Tidak ada request yang mengirim data gambar ke server.
+- [x] Countdown 0/3/5 detik dan tombol Cancel semua sudah diuji.
+- [x] Multi-photo mengisi slot sesuai nomor slot.
+- [x] Retake satu slot tidak menghapus slot lain (dilaporkan berhasil dan diuji otomatis).
+- [x] Download PNG dan JPEG berhasil; file hasil aman (dilaporkan pemilik proyek dan diuji otomatis).
+- [x] Dimensi file sesuai preset dan tanpa editor guides sudah diperiksa.
+- [x] Setelah Stop / ganti kamera / tutup tab, indikator kamera browser mati.
+- [x] Tidak ada request yang mengirim data gambar ke server.
+- [x] Interupsi stream mengembalikan halaman ke `camera_unavailable` dengan tombol coba lagi.

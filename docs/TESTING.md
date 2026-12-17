@@ -13,6 +13,8 @@ composer test              # alias php artisan test
 php artisan test --compact # ringkas
 npm run typecheck          # tsc --noEmit
 npm run build              # tsc + Vite production build
+npm run test:e2e           # build + Playwright Chromium (port 8001)
+npm run test:e2e:headed    # Playwright dengan browser terlihat
 ```
 
 `npm run typecheck` tidak menulis file. `npm run build` memperbarui `public/build/manifest.json`; jalankan sebelum verifikasi Inertia/UI.
@@ -37,6 +39,7 @@ Environment test memakai SQLite seperti dikonfigurasi di `phpunit.xml`. MySQL pr
 | Assets | `tests/Feature/DesignAssetTest.php` | Upload, akses, hapus asset. |
 | Templates | `tests/Feature/DesignTemplateTest.php` | Registry template aktif. |
 | Usage | `tests/Feature/DesignUsageTest.php` | Tracking tanpa payload foto. |
+| Capture E2E | `tests/e2e/capture.spec.ts` | Route, permission, device picker, timer 0/3/5, cancel, slot mapping, retake, PNG/JPEG, dimensi/output, privasi payload, cleanup, interupsi stream. |
 
 ## Checklist manual — Studio snap
 
@@ -51,7 +54,7 @@ Environment test memakai SQLite seperti dikonfigurasi di `phpunit.xml`. MySQL pr
 
 Lihat `docs/CAPTURE_FLOW.md` untuk state machine dan checklist verifikasi browser.
 
-Verifikasi manual pemilik proyek (2026-12-17): kamera live, countdown, retake, dan download PNG/JPEG berhasil; file hasil aman. Item permission, cleanup, privasi, occurrence tiap opsi timer, dan pemeriksaan dimensi/guides belum dikonfirmasi.
+Verifikasi manual pemilik proyek (2026-12-17): kamera live, countdown, retake, dan download PNG/JPEG berhasil; file hasil aman. Item permission, cleanup, privasi, occurrence tiap opsi timer, dan pemeriksaan dimensi/guides diverifikasi otomatis oleh `tests/e2e/capture.spec.ts`.
 
 ## Checklist manual — Umum
 
@@ -65,7 +68,7 @@ Verifikasi manual pemilik proyek (2026-12-17): kamera live, countdown, retake, d
 
 ## Yang belum otomatis
 
-- Tidak ada harness Playwright/Cypress; seluruh alur kamera dan export visual masih diverifikasi manual.
-- Tidak ada component test React terpisah; kontrak frontend-backend diuji lewat Inertia assertions.
+- Harness Playwright tersedia untuk alur kamera/export dengan kamera tiruan; permission browser nyata tetap perlu dicek manual sebelum rilis.
+- Tidak ada component test React terpisah; kontrak frontend-backend diuji lewat Inertia assertions dan test E2E.
 - Snap guide diverifikasi dengan `npm run typecheck`/`npm run build` dan checklist manual di atas.
 - MySQL produksi, HTTPS, dan permission browser nyata belum diuji oleh test suite.

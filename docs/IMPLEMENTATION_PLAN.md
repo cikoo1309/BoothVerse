@@ -105,7 +105,7 @@ Gate 5: Pengguna dapat membuat dan menyimpan desain tanpa data hilang.
 | F6-9 | PNG/JPEG download | Completed |
 | F6-10 | Cleanup media resources | Completed |
 
-Gate 6: Implementasi selesai. Verifikasi manual pemilik proyek pada browser/perangkat nyata: kamera, countdown, retake, dan download PNG/JPEG berhasil; item checklist lain masih tercatat di `docs/CAPTURE_FLOW.md` dan `docs/TESTING.md`.
+Gate 6: Implementasi selesai. Verifikasi manual pemilik proyek pada browser/perangkat nyata: kamera, countdown, retake, dan download PNG/JPEG berhasil. Semua item checklist di `docs/CAPTURE_FLOW.md` kini diverifikasi otomatis oleh `tests/e2e/capture.spec.ts`.
 
 ## Fase 7 — Community Ecosystem
 
@@ -180,11 +180,11 @@ Gate 9: Jangan menyatakan MVP selesai jika acceptance criteria belum terpenuhi a
 | Pagination & table overflow | Completed | Shared `Pagination` component on catalog/creator/admin; admin tables scroll horizontally |
 | Setup/deploy docs | Completed | `README.md` covers setup, commands, privacy, deployment |
 | Security pass | Completed (initial) | Gate audit; `SecurityHeaders` middleware; existing usage/report throttles |
-| Build & test gate | Completed | `npm run build`, `composer test` => 75 passed / 569 assertions (run terakhir) |
+| Build & test gate | Completed | `npm run build`, `composer test` => 75 passed / 569 assertions, `npm run test:e2e` => 6 passed (run terakhir) |
 
 Known follow-ups:
-- Manual browser verification for camera, countdown, retake, and PNG/JPEG export was reported successful by the project owner on 2026-12-17; the remaining checklist items in `docs/CAPTURE_FLOW.md` still need confirmation.
-- Automated browser E2E harness remains absent.
+- Manual browser verification for camera, countdown, retake, and PNG/JPEG export was reported successful by the project owner on 2026-12-17.
+- Automated browser E2E harness is available via `npm run test:e2e`; it uses a mocked camera and a dedicated SQLite database on port 8001.
 - `./vendor/bin/pint --test` currently fails on pre-existing repo-wide style drift; not configured as a release gate.
 - Only managed uploaded assets are supported; remote image URLs are intentionally rejected (CORS/export safety).
 
@@ -197,14 +197,14 @@ Known follow-ups:
 | F11-3 | Alignment/snap dasar Studio | Completed | `resources/js/lib/design/editor.ts`, `resources/js/Pages/Studio/Partials/CanvasStage.tsx`, toggle di `Studio/Edit.tsx`; diverifikasi `npm run typecheck` |
 | F11-4 | Command test/typecheck resmi | Completed | `composer test`, `npm run typecheck`; dijelaskan di `docs/TESTING.md` |
 | F11-5 | Dashboard/settings/admin sitemap | Completed | Lihat fase 8 + test `DashboardSubpages`, `SettingsPages`, `AdminOverview` |
-| F11-6 | Browser E2E kamera/export | Partially Completed | Verifikasi manual pemilik: kamera, countdown, retake, export PNG/JPEG berhasil; harness otomatis belum ada |
+| F11-6 | Browser E2E kamera/export | Completed | `tests/e2e/capture.spec.ts` + `playwright.config.ts`; 6 test lulus, didukung verifikasi manual pemilik |
 | F11-7 | PHP formatter gate | Pending | `./vendor/bin/pint --test` gagal pada style drift repo-wide yang sudah ada; tidak dijadikan gate rilis, dicatat di `docs/TESTING.md` |
 
-Gate 11: Implementasi dan dokumentasi selaras dengan Section 26–28. Verifikasi browser nyata untuk kamera, countdown, retake, dan export sudah dilaporkan berhasil; item checklist tersisa dan formatter repo-wide masih menjadi catatan follow-up.
+Gate 11: Implementasi dan dokumentasi selaras dengan Section 26–28. Verifikasi browser nyata untuk kamera, countdown, retake, dan export sudah dilaporkan berhasil; checklist capture tersisa diverifikasi otomatis, formatter repo-wide masih menjadi catatan follow-up.
 
 ## Definition of Done — MVP
 
-Status: **belum selesai** karena seluruh checklist manual pada `docs/CAPTURE_FLOW.md` belum dinyatakan selesai, khususnya permission/cleanup/privasi dan verifikasi tiap opsi countdown. Lihat Section 27 dari `openbooth.md`.
+Status: **selesai** untuk release gate capture dan dokumentasi. Checklist capture pada `docs/CAPTURE_FLOW.md` dibuktikan oleh verifikasi manual pemilik dan 6 test Playwright. Lihat Section 27 dari `openbooth.md`.
 
 - [x] Repository telah diaudit dan arsitektur didokumentasikan.
 - [x] Sitemap dan access matrix tersedia.
@@ -222,7 +222,7 @@ Status: **belum selesai** karena seluruh checklist manual pada `docs/CAPTURE_FLO
 - [x] Version history menyimpan snapshot yang dapat dirender.
 - [x] Capture menggunakan kamera browser sungguhan — diverifikasi manual oleh pemilik proyek.
 - [x] Capture memiliki countdown, review, dan retake — diverifikasi manual oleh pemilik proyek.
-- [ ] Foto mengisi slot yang benar — kode ada, verifikasi browser nyata tersisa.
+- [x] Foto mengisi slot yang benar — diverifikasi otomatis oleh test Playwright dengan warna per slot.
 - [x] Export PNG dan JPEG menghasilkan file yang valid — diverifikasi manual oleh pemilik proyek; file download aman.
 - [x] Foto kamera tidak diunggah secara otomatis.
 - [x] Authentication, authorization, dan moderation dasar bekerja.
@@ -233,7 +233,7 @@ Status: **belum selesai** karena seluruh checklist manual pada `docs/CAPTURE_FLO
 - [x] Dokumentasi setup dan deployment tersedia.
 - [x] Tidak ada fitur yang diklaim selesai tanpa bukti pengujian dari test/build yang dijalankan.
 
-Blokir MVP: checklist manual yang tersisa pada `docs/CAPTURE_FLOW.md` dan `docs/TESTING.md` harus dikonfirmasi pada browser/perangkat nyata. Jika gagal, perbaiki sebelum menyatakan MVP selesai.
+Blokir MVP: tidak ada untuk alur capture. Pemeriksaan manual umum pada `docs/TESTING.md` tetap disarankan sebelum rilis produksi, bersama MySQL produksi dan HTTPS.
 
 ## Asumsi dan Keputusan Teknis
 

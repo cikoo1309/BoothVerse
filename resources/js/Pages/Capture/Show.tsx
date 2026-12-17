@@ -22,6 +22,7 @@ const COUNTDOWN_OPTIONS = [0, 3, 5];
 export default function CaptureShow({ design, config }: Props) {
     const videoRef = useRef<HTMLVideoElement | null>(null);
     const streamRef = useRef<MediaStream | null>(null);
+    const streamEndHandlerRef = useRef<(() => void) | null>(null);
     const timerRef = useRef<number | null>(null);
 
     const [phase, setPhase] = useState<Phase>('ready');
@@ -56,6 +57,8 @@ export default function CaptureShow({ design, config }: Props) {
             timerRef.current = null;
         }
         setCountdown(null);
+        streamEndHandlerRef.current?.();
+        streamEndHandlerRef.current = null;
         streamRef.current?.getTracks().forEach((track) => track.stop());
         streamRef.current = null;
         if (videoRef.current) videoRef.current.srcObject = null;
@@ -89,13 +92,7 @@ export default function CaptureShow({ design, config }: Props) {
             setErrorMessage('This browser does not support camera capture. Try a recent version of Chrome, Edge, Safari, or Firefox over HTTPS.');
             return;
         }
-        if (timerRef.current) {
-            window.clearInterval(timerRef.current);
-            timerRef.current = null;
-            setCountdown(null);
-        }
-        streamRef.current?.getTracks().forEach((track) => track.stop());
-        streamRef.current = null;
+        stopStream();
         setPhase('requesting');
         setErrorMessage(null);
         const targetId = preferredDeviceId || deviceId;
@@ -110,7 +107,16 @@ export default function CaptureShow({ design, config }: Props) {
                 videoRef.current.srcObject = stream;
                 await videoRef.current.play();
             }
-            const activeId = stream.getVideoTracks()[0]?.getSettings().deviceId;
+            const activeTrack = stream.getVideoTracks()[0];
+            if (activeTrack) {
+                const handleEnded = () => {
+                    stopStream('camera_unavailable');
+                    setErrorMessage('The camera stream was interrupted. Start the camera again.');
+                };
+                activeTrack.addEventListener('ended', handleEnded);
+                streamEndHandlerRef.current = () => activeTrack.removeEventListener('ended', handleEnded);
+            }
+            const activeId = activeTrack?.getSettings().deviceId;
             if (activeId) setDeviceId(activeId);
             void refreshDevices();
             setPhase('preview');
