@@ -52,16 +52,21 @@ review
 
 ## Manual browser verification
 
-Checkbox ini belum otomatis; jalankan pada Chrome/Edge dan Safari/iOS sebelum rilis:
+Checkbox ini belum otomatis; jalankan pada Chrome/Edge dan Safari/iOS sebelum rilis.
+
+Verifikasi manual pemilik proyek (2026-12-17): kamera live, countdown, retake, serta download PNG/JPEG berhasil dan file aman.
 
 - [ ] Halaman `/designs/{slug}/use` dan alias `/capture/{slug}` dapat dibuka.
 - [ ] Permission tidak diminta sebelum tombol Start camera ditekan.
 - [ ] Permission denied menampilkan pesan dan tombol coba lagi.
 - [ ] Tidak ada kamera / kamera dipakai aplikasi lain menampilkan `camera_unavailable`.
-- [ ] Live preview benar-benar menampilkan stream kamera dan device picker dapat berganti kamera.
-- [ ] Countdown 0/3/5 detik berjalan dan dapat dibatalkan.
+- [x] Live preview benar-benar menampilkan stream kamera.
+- [ ] Device picker dapat berganti kamera.
+- [x] Countdown berjalan.
+- [ ] Countdown 0/3/5 detik dan tombol Cancel semua sudah diuji.
 - [ ] Multi-photo mengisi slot sesuai nomor slot.
-- [ ] Retake satu slot tidak menghapus slot lain.
-- [ ] Download PNG dan JPEG valid, dimensi sesuai preset, tanpa editor guides.
+- [x] Retake satu slot tidak menghapus slot lain (dilaporkan berhasil).
+- [x] Download PNG dan JPEG berhasil; file hasil aman (dilaporkan pemilik proyek).
+- [ ] Dimensi file sesuai preset dan tanpa editor guides sudah diperiksa.
 - [ ] Setelah Stop / ganti kamera / tutup tab, indikator kamera browser mati.
 - [ ] Tidak ada request yang mengirim data gambar ke server.

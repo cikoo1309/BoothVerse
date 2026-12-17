@@ -105,7 +105,7 @@ Gate 5: Pengguna dapat membuat dan menyimpan desain tanpa data hilang.
 | F6-9 | PNG/JPEG download | Completed |
 | F6-10 | Cleanup media resources | Completed |
 
-Gate 6: Implementasi selesai; uji manual browser/perangkat nyata masih tersisa (lihat `docs/CAPTURE_FLOW.md` dan `docs/TESTING.md`).
+Gate 6: Implementasi selesai. Verifikasi manual pemilik proyek pada browser/perangkat nyata: kamera, countdown, retake, dan download PNG/JPEG berhasil; item checklist lain masih tercatat di `docs/CAPTURE_FLOW.md` dan `docs/TESTING.md`.
 
 ## Fase 7 — Community Ecosystem
 
@@ -183,7 +183,8 @@ Gate 9: Jangan menyatakan MVP selesai jika acceptance criteria belum terpenuhi a
 | Build & test gate | Completed | `npm run build`, `composer test` => 75 passed / 569 assertions (run terakhir) |
 
 Known follow-ups:
-- Full browser E2E run remains (no automated browser harness yet).
+- Manual browser verification for camera, countdown, retake, and PNG/JPEG export was reported successful by the project owner on 2026-12-17; the remaining checklist items in `docs/CAPTURE_FLOW.md` still need confirmation.
+- Automated browser E2E harness remains absent.
 - `./vendor/bin/pint --test` currently fails on pre-existing repo-wide style drift; not configured as a release gate.
 - Only managed uploaded assets are supported; remote image URLs are intentionally rejected (CORS/export safety).
 
@@ -196,14 +197,14 @@ Known follow-ups:
 | F11-3 | Alignment/snap dasar Studio | Completed | `resources/js/lib/design/editor.ts`, `resources/js/Pages/Studio/Partials/CanvasStage.tsx`, toggle di `Studio/Edit.tsx`; diverifikasi `npm run typecheck` |
 | F11-4 | Command test/typecheck resmi | Completed | `composer test`, `npm run typecheck`; dijelaskan di `docs/TESTING.md` |
 | F11-5 | Dashboard/settings/admin sitemap | Completed | Lihat fase 8 + test `DashboardSubpages`, `SettingsPages`, `AdminOverview` |
-| F11-6 | Browser E2E kamera/export | Pending | Tidak ada harness Playwright/Cypress; checklist manual tersedia |
+| F11-6 | Browser E2E kamera/export | Partially Completed | Verifikasi manual pemilik: kamera, countdown, retake, export PNG/JPEG berhasil; harness otomatis belum ada |
 | F11-7 | PHP formatter gate | Pending | `./vendor/bin/pint --test` gagal pada style drift repo-wide yang sudah ada; tidak dijadikan gate rilis, dicatat di `docs/TESTING.md` |
 
-Gate 11: Implementasi dan dokumentasi selaras dengan Section 26–28, kecuali verifikasi browser nyata dan formatter repo-wide yang masih menjadi catatan follow-up.
+Gate 11: Implementasi dan dokumentasi selaras dengan Section 26–28. Verifikasi browser nyata untuk kamera, countdown, retake, dan export sudah dilaporkan berhasil; item checklist tersisa dan formatter repo-wide masih menjadi catatan follow-up.
 
 ## Definition of Done — MVP
 
-Status: **belum selesai** karena verifikasi kamera/export pada browser/perangkat nyata belum dibuktikan. Lihat Section 27 dari `openbooth.md`.
+Status: **belum selesai** karena seluruh checklist manual pada `docs/CAPTURE_FLOW.md` belum dinyatakan selesai, khususnya permission/cleanup/privasi dan verifikasi tiap opsi countdown. Lihat Section 27 dari `openbooth.md`.
 
 - [x] Repository telah diaudit dan arsitektur didokumentasikan.
 - [x] Sitemap dan access matrix tersedia.
@@ -219,10 +220,10 @@ Status: **belum selesai** karena verifikasi kamera/export pada browser/perangkat
 - [x] Search/filter/sort/pagination bekerja.
 - [x] User lain dapat mem-fork desain dengan atribusi dan aturan lisensi yang benar.
 - [x] Version history menyimpan snapshot yang dapat dirender.
-- [ ] Capture menggunakan kamera browser sungguhan — kode ada, verifikasi browser nyata tersisa.
-- [ ] Capture memiliki countdown, review, dan retake — kode ada, verifikasi browser nyata tersisa.
+- [x] Capture menggunakan kamera browser sungguhan — diverifikasi manual oleh pemilik proyek.
+- [x] Capture memiliki countdown, review, dan retake — diverifikasi manual oleh pemilik proyek.
 - [ ] Foto mengisi slot yang benar — kode ada, verifikasi browser nyata tersisa.
-- [ ] Export PNG dan JPEG menghasilkan file yang valid — kode ada, verifikasi file nyata tersisa.
+- [x] Export PNG dan JPEG menghasilkan file yang valid — diverifikasi manual oleh pemilik proyek; file download aman.
 - [x] Foto kamera tidak diunggah secara otomatis.
 - [x] Authentication, authorization, dan moderation dasar bekerja.
 - [x] Aplikasi dapat digunakan pada desktop dan mobile untuk alur yang ditetapkan (baseline responsif).
@@ -232,7 +233,7 @@ Status: **belum selesai** karena verifikasi kamera/export pada browser/perangkat
 - [x] Dokumentasi setup dan deployment tersedia.
 - [x] Tidak ada fitur yang diklaim selesai tanpa bukti pengujian dari test/build yang dijalankan.
 
-Blokir MVP: checklist manual pada `docs/CAPTURE_FLOW.md` dan `docs/TESTING.md` harus dijalankan pada browser/perangkat nyata. Jika gagal, perbaiki sebelum menyatakan MVP selesai.
+Blokir MVP: checklist manual yang tersisa pada `docs/CAPTURE_FLOW.md` dan `docs/TESTING.md` harus dikonfirmasi pada browser/perangkat nyata. Jika gagal, perbaiki sebelum menyatakan MVP selesai.
 
 ## Asumsi dan Keputusan Teknis
 

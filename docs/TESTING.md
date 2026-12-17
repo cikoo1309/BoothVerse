@@ -49,7 +49,9 @@ Environment test memakai SQLite seperti dikonfigurasi di `phpunit.xml`. MySQL pr
 
 ## Checklist manual — Capture
 
-Lihat `docs/CAPTURE_FLOW.md` untuk state machine dan 11 item verifikasi browser (permission, kamera, retake, export, cleanup, privacy).
+Lihat `docs/CAPTURE_FLOW.md` untuk state machine dan checklist verifikasi browser.
+
+Verifikasi manual pemilik proyek (2026-12-17): kamera live, countdown, retake, dan download PNG/JPEG berhasil; file hasil aman. Item permission, cleanup, privasi, occurrence tiap opsi timer, dan pemeriksaan dimensi/guides belum dikonfirmasi.
 
 ## Checklist manual — Umum
 
