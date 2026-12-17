@@ -28,6 +28,8 @@ Environment test memakai SQLite seperti dikonfigurasi di `phpunit.xml`. MySQL pr
 | Validator schema | `tests/Unit/DesignSchemaValidatorTest.php` | Versi schema, bounds, tipe elemen, warna, geometry, payload. |
 | Auth/profile | `tests/Feature/ProfileTest.php` | Halaman settings, update profil, hapus akun, retensi atribusi. |
 | Design flow | `tests/Feature/DesignFlowTest.php` | Create, publish, fork, restore version, dashboard subpages, version history access. |
+| Dashboard activity | `tests/Feature/DashboardActivityTest.php` | User-scoped grouping/sorting, counters, hidden draft fields, guest redirect. |
+| Creator profile | `tests/Feature/CreatorProfileTest.php` | Public totals, published forks, source attribution, private draft exclusion. |
 | Katalog/filter | `tests/Feature/CatalogFiltersTest.php` | Filter slot count/orientation/license dan halaman info publik. |
 | Preview | `tests/Feature/DesignPreviewTest.php` | Config preview tanpa membocorkan `working_config`. |
 | Capture slice | `tests/Feature/CaptureVerticalSliceTest.php` | Publish → capture contract → usage dedupe. |

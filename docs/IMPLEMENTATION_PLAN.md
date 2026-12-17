@@ -118,7 +118,7 @@ Gate 6: Implementasi selesai; uji manual browser/perangkat nyata masih tersisa (
 | F7-5 | License registry and compatibility check | Completed |
 | F7-6 | Favorites | Completed |
 | F7-7 | Usage tracking | Completed |
-| F7-8 | Creator profile page | Completed |
+| F7-8 | Creator profile page | Completed (public contribution totals + published forks) |
 
 Gate 7: Pengguna kedua dapat menemukan dan mem-fork desain tanpa mengubah sumber.
 
@@ -129,7 +129,7 @@ Gate 7: Pengguna kedua dapat menemukan dan mem-fork desain tanpa mengubah sumber
 | F8-1 | My Designs | Completed |
 | F8-2 | My Forks | Completed |
 | F8-3 | My Favorites | Completed |
-| F8-4 | Design Activity | Completed |
+| F8-4 | Design Activity | Completed (stats + published/draft/recently-edited groups) |
 | F8-5 | Account Settings | Completed |
 | F8-6 | Report submission | Completed |
 | F8-7 | Moderation queue | Completed |
@@ -147,7 +147,7 @@ Gate 8: Role dan policy diuji untuk memastikan pengguna tidak dapat mengakses ti
 | F9-3 | Responsive review | Completed (initial; catalog, capture, studio, admin tables, detail header) |
 | F9-4 | Accessibility review | Completed (initial; labels, roles, live regions, pagination nav, icons aria-hidden) |
 | F9-5 | Performance review | Completed (initial; composite indexes incl. created/updated, Inertia filter navigation, bounded dashboard) |
-| F9-6 | Full test suite | Completed (72 tests / 465 assertions; akan diperbarui tiap run) |
+| F9-6 | Full test suite | Completed (75 tests / 569 assertions; akan diperbarui tiap run) |
 | F9-7 | Error/empty/loading states | Completed (Inertia progress, empty states, error page) |
 | F9-8 | Documentation | Completed (Section 28 deliverables tersedia; lihat README) |
 | F9-9 | Environment configuration and deployment instructions | Completed (`docs/DEPLOYMENT.md` + README setup) |
@@ -180,7 +180,7 @@ Gate 9: Jangan menyatakan MVP selesai jika acceptance criteria belum terpenuhi a
 | Pagination & table overflow | Completed | Shared `Pagination` component on catalog/creator/admin; admin tables scroll horizontally |
 | Setup/deploy docs | Completed | `README.md` covers setup, commands, privacy, deployment |
 | Security pass | Completed (initial) | Gate audit; `SecurityHeaders` middleware; existing usage/report throttles |
-| Build & test gate | Completed | `npm run build`, `composer test` => 72 passed / 465 assertions (run terakhir) |
+| Build & test gate | Completed | `npm run build`, `composer test` => 75 passed / 569 assertions (run terakhir) |
 
 Known follow-ups:
 - Full browser E2E run remains (no automated browser harness yet).

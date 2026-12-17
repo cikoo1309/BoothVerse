@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Design;
 use App\Models\License;
 use App\Models\User;
+use Database\Seeders\LicenseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -15,7 +16,7 @@ class DesignFlowTest extends TestCase
 
     private function seedLicenses(): void
     {
-        $this->seed(\Database\Seeders\LicenseSeeder::class);
+        $this->seed(LicenseSeeder::class);
     }
 
     private function config(string $name = 'Test Design'): array
@@ -171,15 +172,25 @@ class DesignFlowTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Dashboard')
                 ->where('stats.designs', 1)
+                ->where('stats.drafts', 1)
                 ->where('stats.forks', 1)
                 ->where('stats.favorites', 1)
+                ->has('activity.drafts', 1)
+                ->has('activity.recentlyEdited', 1)
                 ->has('myDesigns', 1)
                 ->has('myFavorites', 1)
+                ->missing('activity.drafts.0.working_config')
             );
 
         $this->get(route('dashboard.designs'))
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page->component('Dashboard/Designs')->has('designs', 1));
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Dashboard/Designs')
+                ->has('designs', 1)
+                ->has('groups.drafts', 1)
+                ->has('groups.recentlyEdited', 1)
+                ->has('groups.published', 0)
+            );
 
         $this->get(route('dashboard.forks'))
             ->assertOk()
